@@ -210,6 +210,42 @@ dialog::backdrop{background:rgba(29,43,42,.45)}
 .cbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
 .cbar-name{flex:1;min-width:160px}
 .cbar-name b{font-size:20px;color:var(--mk-deep);font-weight:900}
+/* 報告 v2：保障一覽 */
+.grid-rows{border:1px solid var(--mk-line);border-radius:12px;overflow:hidden}
+.grow{display:grid;grid-template-columns:150px minmax(0,1fr) 240px;border-bottom:1px solid var(--mk-line);break-inside:avoid}
+.grow:last-child{border-bottom:0}
+.grow.two{grid-template-columns:150px minmax(0,1fr)}
+.g-lab{display:flex;align-items:center;gap:8px;padding:12px 14px;font-weight:900;color:var(--c-ink);background:var(--c-soft);border-left:5px solid var(--c);font-size:16px}
+.g-pols{padding:6px 14px;display:flex;flex-direction:column;justify-content:center}
+.pl{padding:7px 0;border-bottom:1px dashed var(--mk-line)}
+.pl:last-child{border-bottom:0}
+.pl.empty{color:var(--mk-muted);font-size:14px;display:flex;align-items:center;gap:8px;border:0}
+.pl-main{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.pl-main b{font-size:14.5px;color:var(--mk-ink)}
+.pl-main .co{display:inline-block;padding:0 8px;border-radius:6px;background:#EEF2F1;color:var(--mk-muted);font-size:12.5px;font-weight:700;line-height:1.7}
+.pl-sub{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:13.5px;color:var(--mk-ink);margin-top:2px}
+@media (min-width:901px){.pl-sub>span{white-space:nowrap}}
+.g-adq>.rate{align-self:flex-start}
+.flag2{display:inline-block;padding:0 7px;border-radius:6px;background:var(--mk-warn-soft);color:var(--mk-warn);font-size:12px;font-weight:700;line-height:1.7}
+.g-adq{padding:10px 14px;background:#FBFCFC;border-left:1px solid var(--mk-line);display:flex;flex-direction:column;justify-content:center;gap:6px}
+.adq-num{display:flex;flex-direction:column;font-size:13px;color:var(--mk-muted);line-height:1.5}
+.adq-num b{color:var(--mk-ink);font-weight:700}
+.adq-num .gapt b{color:var(--mk-danger)}
+.bar{height:8px;border-radius:99px;background:#E9EEEC;overflow:hidden}
+.bar-fill{display:block;height:100%;border-radius:99px;box-shadow:none!important}
+.bar-fill.rt-ok{background:var(--mk-brand)}.bar-fill.rt-mid{background:#D9A41A}.bar-fill.rt-low,.bar-fill.rt-none{background:var(--mk-danger)}.bar-fill.rt-na{background:#B9BEC2}
+.stat small{display:block;font-size:12px;color:var(--mk-muted);margin-top:2px}
+.keypts{background:var(--mk-brand-soft);border-left:5px solid var(--mk-brand);border-radius:0 12px 12px 0;padding:12px 16px}
+.keypts h2{font-size:16px;margin-bottom:4px}.keypts p{margin:0}
+.sav-sum{display:flex;align-items:center;gap:10px;padding:10px 14px;font-size:13.5px;background:#FBFCFC;border-top:1px solid var(--mk-line)}
+.rt-co{max-width:640px}.rt-co .tot td{font-weight:700;background:var(--mk-bg)!important}
+.others{font-size:13.5px;margin:8px 0 0;color:var(--mk-ink)}
+.appx h2{font-size:15px}
+@media screen and (max-width:900px){
+  .grow{grid-template-columns:1fr}
+  .g-lab{border-left:0;border-top:4px solid var(--c)}
+  .g-adq{border-left:0;border-top:1px solid var(--mk-line)}
+}
 /* 本機密碼鎖 */
 .lock{position:fixed;inset:0;z-index:2000;background:var(--mk-deep);display:flex;align-items:center;justify-content:center;padding:16px}
 .lock[hidden]{display:none}
@@ -289,6 +325,38 @@ td.catcell{border-left:4px solid var(--c)}
   .stat{padding:5px 8px}.stat b{font-size:13pt}.stat span{font-size:8pt}
   .r-sec{margin-bottom:10px}
   .r-sec h2{font-size:12pt;margin-bottom:5px}
+  .noprint{display:none!important}
+  .pg2{break-before:page}
+  .appx{break-inside:avoid}
+  .keypts{margin-bottom:6px}
+  .pl.empty{padding:2px 0}
+  .r-head h1{font-size:14pt}
+  .stats{margin-bottom:6px}
+  .grow{grid-template-columns:26mm minmax(0,1fr) 66mm}
+  .grow.two{grid-template-columns:26mm minmax(0,1fr)}
+  .adq-num{flex-direction:row!important;flex-wrap:wrap;gap:0 8px;line-height:1.35}
+  .g-adq{flex-direction:row!important;flex-wrap:wrap;align-items:center;align-content:center}
+  .g-adq .bar{flex-basis:100%}
+  .g-adq{justify-content:flex-start}
+  .grid-rows{overflow:visible}
+  .stat span{display:inline}.stat b{display:inline;margin-left:6px}.stat small{display:inline;margin-left:6px}
+  .keypts p{font-size:9pt;line-height:1.4}
+  .r-head{margin-bottom:5px}
+  .pl-sub{margin-top:0}
+  .stat{padding:3px 8px}.stat b{font-size:12pt}
+  .r-sec h2{margin-bottom:3px}
+  .g-lab{font-size:10pt;padding:5px 8px}
+  .g-pols{padding:2px 8px}
+  .pl{padding:3px 0}
+  .pl-main b{font-size:9pt}
+  .pl-main .co,.flag2{font-size:7.5pt}
+  .pl-sub{font-size:8.5pt;gap:0 10px}
+  .g-adq{padding:5px 8px;gap:3px}
+  .adq-num{font-size:8pt}
+  .bar{height:5px}
+  .keypts{padding:6px 10px}.keypts h2{font-size:10.5pt}
+  .sav-sum{padding:5px 8px;font-size:8.5pt}
+  .others{font-size:8.5pt}
   .rt-pol .scr{display:none!important}
   .rt-pol .prt{display:table-cell!important}
   .pval{font-size:8pt}
@@ -423,6 +491,12 @@ td.catcell{border-left:4px solid var(--c)}
       </details>
     </div>
 
+    <div class="card">
+      <div class="card-head"><h2><span class="step">4</span>報告設定</h2><span class="small muted">客人會睇到「重點建議」，用淺白書面語寫</span></div>
+      <label class="f">重點建議（2–3 句，顯示喺報告第一頁）<textarea id="optNotes" style="font-family:inherit;font-size:15px;min-height:90px" placeholder="例如：建議檢視危疾保障是否足夠，現時約為年收入 1.6 倍。"></textarea></label>
+      <label class="check"><input type="checkbox" id="optAppendix"> 報告最尾附上「保單明細」（保單號碼、生效日期、持有人、受益人）</label>
+    </div>
+
     <div class="next"><button type="button" class="btn primary" onclick="showView('report',true)">看檢視報告 →</button></div>
     </div>
   </section>
@@ -471,6 +545,10 @@ td.catcell{border-left:4px solid var(--c)}
         <label class="f">保證現金價值<input type="number" name="cashValue" inputmode="decimal" min="0" step="any"><small>儲蓄／分紅保單適用，用保單貨幣</small></label>
         <label class="f">非保證紅利<input type="number" name="bonus" inputmode="decimal" min="0" step="any"><small>終期紅利＋累積紅利</small></label>
         <label class="f">保單價值截至<input type="text" name="valueDate" placeholder="例如 2026-11-28"></label>
+        <label class="f">醫療：病房級別<select name="room"><option value="">不適用／不清楚</option><option>普通房</option><option>半私家房</option><option>私家房</option></select></label>
+        <label class="f">醫療：自付費（港元）<input type="number" name="deduct" inputmode="numeric" min="0"></label>
+        <label class="f">危疾：多重保障<select name="multi"><option value="">不適用／不清楚</option><option value="yes">有</option><option value="no">沒有</option></select></label>
+        <label class="f">保費會按年齡調整<select name="premVar"><option value="">否／不清楚</option><option value="yes">是（例如醫保）</option></select></label>
       </div>
       <h3 style="margin:18px 0 0">保障內容（基本計劃及附加契約，逐項填）</h3>
       <p class="small muted" style="margin:2px 0 0">保額：醫療填每年保障限額；傷殘入息填每月金額；住院現金填每日金額。</p>
@@ -610,7 +688,7 @@ const TYPES = [
   {k:'travel',l:'旅遊',     cat:7, row:'travel'},
   {k:'other', l:'其他',     cat:7, row:null},
 ];
-const PFIELDS = ['company','plan','cat','number','holder','insured','beneficiary','cur','start','term','premium','freq','due','payYears','payEnd','note','cashValue','bonus','valueDate','dob'];
+const PFIELDS = ['company','plan','cat','number','holder','insured','beneficiary','cur','start','term','premium','freq','due','payYears','payEnd','note','cashValue','bonus','valueDate','dob','room','deduct','multi','premVar'];
 const T = Object.fromEntries(TYPES.map(t=>[t.k,t]));
 const UNIT = {med:'／年', cash:'／日', di:'／月'};
 
@@ -629,6 +707,8 @@ const ROWS = [
   {k:'edu',    l:'子女教育（如適用）',     cat:5},
   {k:'travel', l:'旅遊／海外醫療（如適用）', cat:7},
 ];
+const MAIN_ROWS = ['life','med','ci','acc','di','sav'];
+const OTHER_ROWS = ['inv','emer','estate','edu','travel'];
 const RATES = {none:'沒有保障', low:'非常低', mid:'中等', ok:'相對安全', na:'未能評估', notapp:'不適用'};
 
 /* 香港常見保險公司（PDF 自動辨認用；名單來源見 CLAUDE.md）*/
@@ -937,6 +1017,8 @@ function printReport(){ renderReport(); window.print(); }
 
 /* ---------- 客戶資料表單 ---------- */
 function bindForms(){
+  $('#optNotes').addEventListener('input',e=>{ if(!S.id) return; S.notes=e.target.value; changed(); });
+  $('#optAppendix').addEventListener('change',e=>{ if(!S.id) return; S.opts=S.opts||{}; S.opts.appendix=e.target.checked; changed(); });
   document.querySelectorAll('[data-c]').forEach(el=>{
     el.addEventListener('input',()=>{ if(!S.id) return; S.client[el.dataset.c]=el.value; changed();});
   });
@@ -945,6 +1027,7 @@ function bindForms(){
   });
 }
 function fillForms(){
+  S.opts=S.opts||{}; $('#optNotes').value=S.notes||''; $('#optAppendix').checked=S.opts.appendix!==false;
   document.querySelectorAll('[data-c]').forEach(el=>{el.value = S.client[el.dataset.c]==null?'':S.client[el.dataset.c];});
   document.querySelectorAll('[data-t]').forEach(el=>{el.value = S.targets[el.dataset.t]==null?DEF_T[el.dataset.t]:S.targets[el.dataset.t];});
 }
@@ -990,7 +1073,7 @@ function gaps(){
     if(!s.n){r.rate='none';r.gap='沒有人壽保障。可考慮安排人壽保障，令家人在收入中斷時有足夠支持。';}
     else if(!hasInc){r.rate='na';r.gap='請提供年收入以評估是否足夠。';}
     else {r.rate=ratio(s.tot,tgt);r.gap=r.rate==='ok'?'已達參考目標。':short(s.tot,tgt)+'可考慮補足人壽保障。';}
-    out.life=r; }
+    r.have=s.tot; r.need=hasInc?tgt:0; out.life=r; }
   // 醫療
   { const s=sumRow('med'); const lim=tv('medLimit'); let max=0;
     s.list.forEach(x=>{if(has(x.i.amount))max=Math.max(max,toHK(x.i.amount,x.p.cur));});
@@ -1000,7 +1083,9 @@ function gaps(){
     else if(!max){r.rate='mid';r.gap='已有住院醫療保障；保單沒有提供每年限額，請核對。';}
     else {r.rate=ratio(max,lim);r.gap=r.rate==='ok'?'已達參考目標。':'每年限額較低，可考慮提高保障限額。';}
     if(s.n>1) r.gap+=' 多於一份醫療保單時，賠償一般以實際支出為上限，可留意有否重複。';
-    out.med=r; }
+    const extra=['cash','op','dental'].filter(k=>sumType(k).n).map(k=>T[k].l);
+    if(extra.length) r.cur+='<br><span class="na">另有'+extra.join('、')+'保障</span>';
+    r.have=max; r.need=lim; out.med=r; }
   // 住院現金／門診／牙科
   { const kinds=['cash','op','dental'].filter(k=>sumType(k).n);
     const r={cur:kinds.length?kinds.map(k=>T[k].l).join('、'):'沒有保障', tgt:'按需要（屬額外保障）'};
@@ -1015,7 +1100,7 @@ function gaps(){
     if(!ci.n){r.rate='none';r.gap='沒有危疾保障。可考慮安排危疾保障，應付治療期間的收入損失及開支。';}
     else if(!hasInc){r.rate='na';r.gap='請提供年收入以評估是否足夠。';}
     else {r.rate=ratio(ci.tot,tgt);r.gap=r.rate==='ok'?'已達參考目標。':short(ci.tot,tgt)+'可考慮補足危疾保障。';}
-    out.ci=r; }
+    r.have=ci.tot; r.need=hasInc?tgt:0; out.ci=r; }
   // 意外
   { const s=sumRow('acc'); const tgt=inc*tv('accX');
     const r={cur:s.n?'<span class="num">'+hk(s.tot)+'</span>（'+s.n+' 項）':'沒有保障',
@@ -1023,7 +1108,7 @@ function gaps(){
     if(!s.n){r.rate='none';r.gap='沒有意外保障。可考慮安排意外保障。';}
     else if(!hasInc){r.rate='na';r.gap='請提供年收入以評估是否足夠。';}
     else {r.rate=ratio(s.tot,tgt);r.gap=r.rate==='ok'?'已達參考目標。':short(s.tot,tgt)+'可考慮補足意外保障。';}
-    out.acc=r; }
+    r.have=s.tot; r.need=hasInc?tgt:0; out.acc=r; }
   // 傷殘入息
   { const di=sumType('di'), ltc=sumType('ltc'); const tgt=inc/12*tv('diPct')/100;
     const r={cur:di.n?'每月 <span class="num">'+hk(di.tot)+'</span>':'沒有保障',
@@ -1032,7 +1117,7 @@ function gaps(){
     if(!di.n){r.rate=ltc.n?'low':'none';r.gap=ltc.n?'只有長期護理保障，沒有傷殘入息。':'沒有傷殘入息保障。可考慮安排，以應付長期無法工作時的收入損失。';}
     else if(!hasInc){r.rate='na';r.gap='請提供年收入以評估是否足夠。';}
     else {r.rate=ratio(di.tot,tgt);r.gap=r.rate==='ok'?'已達參考目標。':'每月尚欠約 '+hk(tgt-di.tot)+'。可考慮補足傷殘入息保障。';}
-    out.di=r; }
+    r.have=di.tot; r.need=hasInc?tgt:0; r.monthly=true; out.di=r; }
   // 儲蓄／退休
   { const s=sumRow('sav'); const mpf=num(c.mpf), tgt=num(c.retireTarget);
     let prem=0; S.policies.forEach(p=>{if((p.items||[]).some(i=>T[i.type]&&T[i.type].row==='sav')) prem+=annualPrem(p);});
@@ -1046,7 +1131,7 @@ function gaps(){
     if(tgt&&(s.n||has(c.mpf))){r.rate=ratio(have,tgt);r.gap=r.rate==='ok'?'已達退休目標。':'與退休目標相差約 '+hk(tgt-have)+'。可與顧問檢視供款安排。';}
     else if(!s.n&&!has(c.mpf)){r.rate='na';r.gap='保單中沒有儲蓄或年金，亦未提供強積金資料，未能評估。';}
     else {r.rate='na';r.gap='未提供退休目標，可與顧問一同訂立。';}
-    out.sav=r; }
+    r.have=have; r.need=tgt; out.sav=r; }
   // 財富增值／投資
   { const s=sumRow('inv'); const inv=num(c.invest);
     const parts=[]; if(s.n) parts.push(s.n+' 份投資相連保單'); if(has(c.invest)) parts.push('投資資產 <span class="num">'+hk(inv)+'</span>');
@@ -1111,7 +1196,7 @@ function renderList(){
 /* ---------- 渲染：缺口調整 ---------- */
 function renderAdj(){
   const g=gaps();
-  $('#adjList').innerHTML=ROWS.map(r=>{
+  $('#adjList').innerHTML=ROWS.filter(r=>MAIN_ROWS.includes(r.k)).map(r=>{
     const a=S.adj[r.k]||{};
     return '<div class="adj"><div class="rowname"><span class="mk-dot mk-cat-'+r.cat+'"></span>'+r.l+'</div>'+
       '<select data-adj="'+r.k+'" data-f="rate" aria-label="'+r.l+' 評級"><option value="">自動（'+RATES[g[r.k].rate]+'）</option>'+
@@ -1127,60 +1212,131 @@ function renderAdj(){
 }
 
 /* ---------- 渲染：報告 ---------- */
+/* ===== 報告（客人版）：第 1 頁保障一覽、第 2 頁儲蓄＋公司保費＋評估＋附錄 ===== */
+function CO_SHORT(c){ c=String(c||'').trim(); if(!c) return ''; for(const [n,re] of COMPANIES){ re.lastIndex=0; if(re.test(c)){ re.lastIndex=0; return n.split(' ')[0]; } } return c.replace(/\s*[A-Za-z].*$/,'').replace(/\s*[(（]國際[)）]/,'').replace(/有限公司$/,'').trim()||c; }
+function monthPrem(p){ return annualPrem(p)/12; }
+function yr(v){ const m=String(v||'').match(/(19|20)\d{2}/); return m?+m[0]:0; }
+function endText(e){ if(!has(e)) return ''; e=String(e).trim(); if(/^(終身|Lifetime|Whole)/i.test(e)) return '終身'; if(/^至/.test(e)) return e.replace(/^至\s*/,'至 ').replace(/(\d{4})-\d{1,2}-\d{1,2}/,'$1 年'); const y=yr(e); return y?'至 '+y+' 年':'至 '+esc(e); }
+function payText(p){
+  if(p.freq==='paid') return '已繳清';
+  if(p.freq==='s') return '整付';
+  const now=new Date().getFullYear(); let end=yr(p.payEnd);
+  if(!end&&yr(p.start)&&num(p.payYears)) end=yr(p.start)+num(p.payYears)-1;
+  if(!end) return has(p.payYears)?'供款 '+esc(p.payYears):'';
+  return end<now?'已供滿':'供款至 '+end+' 年'+(end-now>0?'（尚餘 '+(end-now)+' 年）':'（今年最後一年）');
+}
+function sameName(a,b){ const n=x=>String(x||'').toUpperCase().replace(/[^A-Z一-鿿]/g,''); return n(a)&&n(b)&&(n(a)===n(b)||n(a).includes(n(b))||n(b).includes(n(a))); }
+function flagsFor(p,i,idx){
+  const f=[];
+  if(idx>0) f.push('附加');
+  if(has(p.insured)){ const self=has(S.client.name)?sameName(p.insured,S.client.name)||sameName(p.insured,p.holder):true;
+    if(!self) f.push(readOnly?'受保人非本人':'受保人：'+esc(p.insured)); }
+  if(p.premVar==='yes') f.push('保費會按年齡調整');
+  if(p.src&&p.src!=='manual'&&!p.checked) f.push('<span class="noprint">未核對</span>');
+  return f.map(x=>'<span class="flag2">'+x+'</span>').join('');
+}
+function amountText(p,i){
+  const t=i.type;
+  if(t==='med'){ const parts=[]; if(has(p.room)) parts.push(esc(p.room)); if(has(i.amount)) parts.push('每年限額 '+money(num(i.amount),p.cur)); if(num(p.deduct)) parts.push('自付費 '+hk(num(p.deduct))); return parts.join('｜')||'—'; }
+  if(!has(i.amount)) return '保額 —';
+  let s=money(num(i.amount),p.cur)+(UNIT[t]||'');
+  if(p.cur==='USD') s+='<span class="na">（約 '+hk(toHK(i.amount,p.cur))+'）</span>';
+  if(t==='ci'&&p.multi==='yes') s+='｜多重保障';
+  if(t==='sav'||t==='ann'||t==='inv') s='名義金額 '+s;
+  return s;
+}
+function polLine(p,i,idx,showPrem){
+  const end=endText(i.end||p.term), mp=monthPrem(p);
+  const prem=showPrem?(p.freq==='paid'?'已繳清':p.freq==='s'?'整付':mp?'每月 '+hk(mp):'保費 —'):'<span class="na">保費已計入基本計劃</span>';
+  return '<div class="pl"><div class="pl-main"><span class="co">'+(esc(CO_SHORT(p.company))||'—')+'</span><b>'+(esc(/^(基本計劃|Basic Plan)?$/i.test(String(i.name||'').trim())?p.plan:i.name)||esc(p.plan)||'—')+'</b>'+flagsFor(p,i,idx)+'</div>'+
+    '<div class="pl-sub"><span class="num">'+amountText(p,i)+'</span>'+(end?'<span>'+end+'</span>':'')+'<span>'+prem+'</span></div></div>';
+}
+function bar(have,need,rate){
+  if(!need) return '';
+  const pct=Math.max(0,Math.min(100,have/need*100));
+  return '<div class="bar"><span class="bar-fill rt-'+rate+'" style="width:'+pct.toFixed(0)+'%"></span></div>';
+}
+function rateChip(rate,lab){ return '<span class="rate rt-'+(rate==='notapp'?'na':rate)+'">'+(lab||RATES[rate])+'</span>'; }
+
 function renderReport(){
   const c=S.client, P=S.policies, g=gaps();
   const yearly=P.reduce((a,p)=>a+annualPrem(p),0), inc=num(c.income);
-  const cos=new Set(P.map(p=>(p.company||'').trim()).filter(Boolean));
   const anyUSD=P.some(p=>p.cur==='USD');
   const d=new Date(), ds=d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日';
   const who=[]; if(has(c.name)&&!readOnly) who.push('為 '+esc(c.name)+' 準備'); if(has(c.age)) who.push(esc(c.age)+' 歲'); if(inc) who.push('年收入 '+hk(inc));
-  const pname=p=>readOnly?'<span class="na">分享連結不包括姓名</span>':null;
+  // 每份保單喺邊行出現：每個保障項目各自一行，保費只喺該保單第一次出現時顯示
+  const shown=new Set();
+  const linesFor=rows=>{ const out=[]; P.forEach(p=>(p.items||[]).forEach((i,idx)=>{ const t=T[i.type]; if(t&&rows.includes(t.row)){ out.push(polLine(p,i,idx,!shown.has(p))); shown.add(p); } })); return out; };
+
   let h='<div class="r-head"><div><h1>綜合保單檢視</h1><p>'+(who.length?who.join('｜')+'｜':'')+'檢視日期：'+ds+'</p></div>'+
-    '<p class="small">資料只來自客戶提供的保單文件；文件沒有提供的資料標示為「—」或「沒有提供資訊」</p></div>';
+    '<p class="small">資料只來自客戶提供的保單文件</p></div>';
   h+='<div class="stats">'+
-    '<div class="stat"><span>保單數目</span><b>'+P.length+'</b></div>'+
-    '<div class="stat"><span>保險公司</span><b>'+cos.size+'</b></div>'+
-    '<div class="stat"><span>每年保費合計</span><b>'+(yearly?hk(yearly):'—')+'</b></div>'+
-    '<div class="stat"><span>保費佔年收入</span><b>'+(yearly&&inc?(yearly/inc*100).toFixed(1)+'%':'—')+'</b></div></div>';
-  // 1. 現有產品
-  h+='<section class="r-sec" id="secPol"><h2><span class="n">1</span>現有產品基本資料</h2>';
-  if(!P.length) h+='<p class="muted">未有保單資料。</p>';
-  else h+='<table class="rt rt-pol"><thead><tr><th style="width:14%">產品名稱</th><th>類別</th><th style="width:24%">保障內容（保額／終止日）</th><th style="width:13%;min-width:9.5em">相關人士</th>'+
-      '<th class="scr">生效／保障期</th><th class="prt">生效日</th><th class="prt">保障期</th><th>保費</th>'+
-      '<th class="scr">供款</th><th class="prt">保費到期</th><th class="prt">供款年期</th><th class="prt">最後供款</th><th>主要保額</th></tr></thead><tbody>'+
-    P.map(p=>{
-      const t=T[p.cat]||T.other, mi=mainItem(p), its=p.items||[];
-      const f=v=>has(v)?esc(v):DASH;
-      let cov=its.length?'<ul class="cov">'+its.map(i=>{const tt=T[i.type]||T.other;return '<li><span class="mk-dot mk-cat-'+tt.cat+'"></span>'+(esc(i.name)||tt.l)+'：'+(has(i.amount)?'<span class="num">'+money(num(i.amount),p.cur)+'</span>'+(UNIT[i.type]||''):'保額 —')+'<span class="na">｜'+(has(i.end)?(/^(至|終身|to|Whole)/i.test(i.end)?'':'至 ')+esc(i.end):'終止日 —')+'</span></li>';}).join('')+'</ul>':DASH;
-      if(num(p.cashValue)||num(p.bonus)) cov+='<p class="pval">保單價值：'+(num(p.cashValue)?'保證 <span class="num">'+money(num(p.cashValue),p.cur)+'</span>':'')+(num(p.cashValue)&&num(p.bonus)?' ＋ ':'')+(num(p.bonus)?'非保證 <span class="num">'+money(num(p.bonus),p.cur)+'</span>':'')+(has(p.valueDate)?'<span class="na">（截至 '+esc(p.valueDate)+'）</span>':'')+'</p>';
-      const ppl=readOnly?'<span class="na">分享連結不包括姓名</span>':['持有人','受保人','受益人'].map((l,ix)=>{const v=p[['holder','insured','beneficiary'][ix]];return l+'：'+(has(v)?esc(v):DASH);}).join('<br>');
-      const span=(lab,v)=>'<span class="kv"><span class="na">'+lab+'</span> '+f(v)+'</span>';
-      return '<tr><td class="catcell mk-cat-'+t.cat+'" data-l="產品名稱"><div class="pname"><b>'+(esc(p.plan)||'—')+'</b><span>'+(esc(p.company)||'保險公司 —')+'</span></div></td>'+
-        '<td data-l="類別">'+catChip(p.cat)+'</td><td data-l="保障內容">'+cov+'</td><td data-l="相關人士">'+ppl+'</td>'+
-        '<td class="scr" data-l="生效／保障期">'+span('生效',p.start)+'<br>'+span('保障',p.term)+'</td>'+
-        '<td class="prt nw" data-l="生效日">'+f(p.start)+'</td><td class="prt" data-l="保障期">'+f(p.term)+'</td><td data-l="保費">'+premText(p)+'</td>'+
-        '<td class="scr" data-l="供款">'+span('年期',p.payYears)+'<br>'+span('下次到期',p.due)+'<br>'+span('最後供款',p.payEnd)+'</td>'+
-        '<td class="prt nw" data-l="保費到期">'+f(p.due)+'</td><td class="prt nw" data-l="供款年期">'+f(p.payYears)+'</td><td class="prt nw" data-l="最後供款">'+f(p.payEnd)+'</td>'+
-        '<td data-l="主要保額" class="num">'+(mi?money(num(mi.amount),p.cur)+(UNIT[mi.type]||'')+(p.cur==='USD'?'<br><span class="na">約 '+hk(toHK(mi.amount,p.cur))+'</span>':''):DASH)+'</td></tr>';
-    }).join('')+'</tbody></table><p class="disc">「—」代表保單文件沒有提供這項資訊。</p>';
-  h+='</section>';
-  // 2. 缺口
-  h+='<section class="r-sec" id="secGap"><h2><span class="n">2</span>保障缺口分析</h2>'+
-    '<div class="legend">評級：<span class="rate rt-none">沒有保障</span><span class="rate rt-low">非常低</span><span class="rate rt-mid">中等</span><span class="rate rt-ok">相對安全</span><span class="rate rt-na">未能評估</span><span>（未到目標一半為「非常低」；一半至未到目標為「中等」）</span></div>'+
-    '<table class="rt"><thead><tr><th style="width:17%">項目</th><th style="width:22%">現況</th><th style="width:20%">建議目標</th><th>缺口及建議</th><th style="width:10%">評級</th></tr></thead><tbody>'+
-    ROWS.map(r=>{const x=g[r.k];return '<tr><td class="catcell mk-cat-'+r.cat+'" data-l="項目"><span class="rowname"><span class="mk-dot"></span>'+r.l+'</span></td>'+
-      '<td data-l="現況">'+x.cur+'</td><td data-l="建議目標">'+x.tgt+'</td><td data-l="缺口及建議">'+x.gap+'</td>'+
-      '<td data-l="評級"><span class="rate rt-'+(x.rate==='notapp'?'na':x.rate)+'">'+RATES[x.rate]+'</span></td></tr>';}).join('')+
+    '<div class="stat"><span>每月保費合計</span><b>'+(yearly?hk(yearly/12):'—')+'</b></div>'+
+    '<div class="stat"><span>每年保費合計</span><b>'+(yearly?hk(yearly):'—')+'</b>'+(yearly&&inc?'<small>約佔年收入 '+(yearly/inc*100).toFixed(1)+'%</small>':'')+'</div>'+
+    '<div class="stat"><span>人壽保障合計</span><b>'+(g.life.have?hk(g.life.have):'—')+'</b></div>'+
+    '<div class="stat"><span>危疾保障合計</span><b>'+(g.ci.have?hk(g.ci.have):'—')+'</b></div></div>';
+
+  // 第 1 頁：保障一覽
+  const PROT=[['life','人壽',2,['life']],['ci','危疾',3,['ci']],['med','醫療',1,['med','cash']],['acc','意外',4,['acc']],['di','傷殘入息',7,['di']]];
+  if(has(S.notes)) h+='<section class="r-sec keypts"><h2>重點建議</h2><p>'+esc(S.notes).replace(/\n/g,'<br>')+'</p></section>';
+  h+='<section class="r-sec"><h2><span class="n">1</span>保障一覽</h2><div class="grid-rows">';
+  PROT.forEach(([k,lab,cat,rows])=>{
+    const x=g[k], lines=linesFor(rows);
+    const unit=x.monthly?'／月':'';
+    const sum=x.need?'<div class="adq-num"><span>現有 <b class="num">'+hk(x.have||0)+unit+'</b></span><span>參考目標 <b class="num">'+hk(x.need)+unit+'</b></span>'+(x.have<x.need?'<span class="gapt">尚欠 <b class="num">'+hk(x.need-x.have)+unit+'</b></span>':'')+'</div>':(x.have?'<div class="adq-num"><span>現有 <b class="num">'+hk(x.have)+unit+'</b></span></div>':'');
+    h+='<div class="grow mk-cat-'+cat+'"><div class="g-lab"><span class="mk-dot"></span>'+lab+'</div>'+
+      '<div class="g-pols">'+(lines.length?lines.join(''):'<div class="pl empty"><span class="rate rt-none">欠缺</span> 現時沒有這項保障</div>')+'</div>'+
+      '<div class="g-adq">'+rateChip(x.rate)+sum+bar(x.have||0,x.need,x.rate)+'</div></div>';
+  });
+  h+='</div></section>';
+
+  // 第 2 頁：儲蓄及退休
+  const savLines=linesFor(['sav','inv','edu']);
+  h+='<section class="r-sec pg2"><h2><span class="n">2</span>儲蓄及退休</h2><div class="grid-rows">';
+  const savPols=P.filter(p=>(p.items||[]).some(i=>T[i.type]&&['sav','inv','edu'].includes(T[i.type].row)));
+  if(savPols.length) savPols.forEach(p=>{
+    const v=num(p.cashValue)+num(p.bonus), pt=payText(p), mp=monthPrem(p);
+    const i=(p.items||[]).find(i=>T[i.type]&&['sav','inv','edu'].includes(T[i.type].row));
+    h+='<div class="grow two mk-cat-5"><div class="g-lab"><span class="mk-dot"></span>'+(T[i.type]||T.sav).l+'</div><div class="g-pols"><div class="pl"><div class="pl-main"><span class="co">'+esc(CO_SHORT(p.company))+'</span><b>'+(esc(p.plan)||'—')+'</b>'+flagsFor(p,i,0)+'</div>'+
+      '<div class="pl-sub">'+(v?'<span>現時價值 <b class="num">'+money(v,p.cur)+'</b>'+(p.cur==='USD'?'<span class="na">（約 '+hk(toHK(v,p.cur))+'）</span>':'')+'</span><span class="na">保證 '+money(num(p.cashValue),p.cur)+'＋非保證 '+money(num(p.bonus),p.cur)+(has(p.valueDate)?'（截至 '+esc(p.valueDate)+'）':'')+'</span>':'<span>'+amountText(p,i)+'</span>')+
+      (pt?'<span>'+pt+'</span>':'')+(p.freq!=='paid'&&mp?'<span>每月 '+hk(mp)+'</span>':'')+'</div></div></div>'+
+      '</div>';
+  });
+  if(has(c.mpf)) h+='<div class="grow two mk-cat-5"><div class="g-lab"><span class="mk-dot"></span>強積金及退休資產</div><div class="g-pols"><div class="pl"><div class="pl-sub"><span>結餘約 <b class="num">'+hk(num(c.mpf))+'</b></span><span class="na">客戶提供</span></div></div></div></div>';
+  if(!savPols.length&&!has(c.mpf)) h+='<div class="grow two mk-cat-5"><div class="g-lab"><span class="mk-dot"></span>儲蓄</div><div class="g-pols"><div class="pl empty">沒有儲蓄或年金保單資料</div></div></div>';
+  h+='<div class="sav-sum">'+rateChip(g.sav.rate)+' <span>'+g.sav.gap+'</span></div></div></section>';
+
+  // 按公司保費
+  const byCo={}; P.forEach(p=>{ const k=CO_SHORT(p.company)||'未填公司'; byCo[k]=byCo[k]||{n:0,y:0}; byCo[k].n++; byCo[k].y+=annualPrem(p); });
+  const cos=Object.keys(byCo);
+  if(cos.length) h+='<section class="r-sec"><h2><span class="n">3</span>按保險公司計算的保費</h2><table class="rt rt-co"><thead><tr><th>保險公司</th><th>保單</th><th>每月</th><th>每年</th></tr></thead><tbody>'+
+    cos.map(k=>'<tr><td>'+esc(k)+'</td><td class="num">'+byCo[k].n+' 份</td><td class="num">'+(byCo[k].y?hk(byCo[k].y/12):'—')+'</td><td class="num">'+(byCo[k].y?hk(byCo[k].y):'—')+'</td></tr>').join('')+
+    '<tr class="tot"><td>合計</td><td class="num">'+P.length+' 份</td><td class="num">'+(yearly?hk(yearly/12):'—')+'</td><td class="num">'+(yearly?hk(yearly):'—')+'</td></tr></tbody></table></section>';
+
+  // 保障評估（精簡）
+  h+='<section class="r-sec"><h2><span class="n">4</span>保障評估</h2>'+
+    '<div class="legend">評級：'+rateChip('none')+rateChip('low')+rateChip('mid')+rateChip('ok')+rateChip('na')+'<span>（未到參考目標一半為「非常低」；一半至未到目標為「中等」）</span></div>'+
+    '<table class="rt"><thead><tr><th style="width:16%">項目</th><th style="width:22%">現況</th><th style="width:20%">參考目標</th><th>建議</th><th style="width:10%">評級</th></tr></thead><tbody>'+
+    ROWS.filter(r=>MAIN_ROWS.includes(r.k)).map(r=>{const x=g[r.k];return '<tr><td class="catcell mk-cat-'+r.cat+'" data-l="項目"><span class="rowname"><span class="mk-dot"></span>'+r.l+'</span></td>'+
+      '<td data-l="現況">'+x.cur+'</td><td data-l="參考目標">'+x.tgt+'</td><td data-l="建議">'+x.gap+'</td><td data-l="評級">'+rateChip(x.rate)+'</td></tr>';}).join('')+
     '</tbody></table>';
-  const notes=['參考目標為常用經驗法則：人壽為年收入 '+tv('lifeX')+' 倍加未償還貸款；危疾為年收入 '+tv('ciX')+' 倍'+(tv('ciExtra')?'加治療費預算':'')+'；意外為年收入 '+tv('accX')+' 倍；傷殘入息為月入 '+tv('diPct')+'%；應急儲備為 '+tv('emerMonths')+' 個月開支。實際需要因人而異。',
-    '「現況」只計算保單文件上列明的保額；癌症保障只保癌症，不計入危疾總額。'];
+  const others=OTHER_ROWS.map(k=>({k,l:ROWS.find(r=>r.k===k).l.replace(/（.*?）/,''),x:g[k]})).filter(o=>o.x.rate!=='notapp');
+  if(others.length) h+='<p class="others"><b>其他建議檢視：</b>'+others.map(o=>esc(o.l)+(o.x.rate==='na'?'（未有資料）':'（'+RATES[o.x.rate]+'）')).join('、')+'。</p>';
+  h+='</section>';
+
+  // 附錄
+  if(!readOnly&&(S.opts||{}).appendix!==false&&P.length){
+    h+='<section class="r-sec appx"><h2>附錄：保單明細</h2><table class="rt"><thead><tr><th>保險公司</th><th>計劃名稱</th><th>保單號碼</th><th>生效日期</th><th>持有人</th><th>受保人</th><th>受益人</th><th>供款</th></tr></thead><tbody>'+
+      P.map(p=>'<tr><td data-l="保險公司">'+(esc(CO_SHORT(p.company))||'—')+'</td><td data-l="計劃名稱">'+(esc(p.plan)||'—')+'</td><td data-l="保單號碼" class="nw">'+(esc(p.number)||'—')+'</td><td data-l="生效日期" class="nw">'+(esc(p.start)||'—')+'</td><td data-l="持有人">'+(esc(p.holder)||'—')+'</td><td data-l="受保人">'+(esc(p.insured)||'—')+'</td><td data-l="受益人">'+(esc(p.beneficiary)||'—')+'</td><td data-l="供款">'+(payText(p)||'—')+'</td></tr>').join('')+
+      '</tbody></table></section>';
+  }
+  const notes=['參考目標為常用經驗法則：人壽為年收入 '+tv('lifeX')+' 倍'+(num(c.debt)?'加未償還貸款':'')+'；危疾為年收入 '+tv('ciX')+' 倍'+(tv('ciExtra')?'加治療費預算':'')+'；意外為年收入 '+tv('accX')+' 倍；傷殘入息為月入 '+tv('diPct')+'%；醫療為每年限額 '+hk(tv('medLimit'))+'。實際需要因人而異。',
+    '只計算保單文件上列明的保額；癌症保障只保癌症，不計入危疾總額。「—」代表保單文件沒有提供這項資訊。'];
   if(anyUSD) notes.push('外幣以 1 美元 = 7.8 港元折算。');
   notes.push('已略去身份證及銀行戶口號碼等個人資料。');
-  h+='<ul class="notes" style="margin-top:8px">'+notes.map(n=>'<li>'+n+'</li>').join('')+'</ul></section>';
+  h+='<ul class="notes">'+notes.map(n=>'<li>'+n+'</li>').join('')+'</ul>';
   $('#report').innerHTML=h;
-  // 手機卡片版：每格內容包一層，等標籤同內容各佔一欄
   $('#report').querySelectorAll('table.rt td').forEach(td=>{ const d=document.createElement('div'); while(td.firstChild) d.appendChild(td.firstChild); td.appendChild(d); });
-  // 保單少（3 份或以下）時兩部分可以印喺同一頁
   $('#sharedNote').innerHTML=readOnly?'<p class="shared-note">這是分享的檢視副本（只供閱覽），不包括姓名及保單號碼。</p>':'';
 }
 
@@ -1258,7 +1414,7 @@ function doImport(){
 
 /* ---------- 分享 ---------- */
 async function packShare(){
-  const pub={v:1, c:{...S.client}, t:S.targets, a:S.adj, p:S.policies.map(p=>{const o={...p}; delete o.number; delete o.holder; delete o.insured; delete o.beneficiary; delete o.raw; delete o.dob; delete o.id; delete o.src; delete o.checked; return o;})};
+  const pub={v:1, c:{...S.client}, t:S.targets, a:S.adj, n:S.notes||'', p:S.policies.map(p=>{const o={...p}; delete o.number; delete o.holder; delete o.insured; delete o.beneficiary; delete o.raw; delete o.dob; delete o.id; delete o.src; delete o.checked; return o;})};
   delete pub.c.name;
   const json=JSON.stringify(pub); const bytes=new TextEncoder().encode(json);
   let tag='j', out=bytes;
@@ -1273,7 +1429,7 @@ async function unpackShare(s){
   if(tag==='z'){ const ds=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')); txt=await new Response(ds).text(); }
   else txt=new TextDecoder().decode(bytes);
   const j=JSON.parse(txt);
-  return {v:1, client:j.c||{}, targets:Object.assign({...DEF_T},j.t||{}), adj:j.a||{}, policies:(j.p||[]).map(p=>Object.assign({id:uid(),checked:true},p))};
+  return {v:1, client:j.c||{}, notes:j.n||'', opts:{appendix:false}, targets:Object.assign({...DEF_T},j.t||{}), adj:j.a||{}, policies:(j.p||[]).map(p=>Object.assign({id:uid(),checked:true},p))};
 }
 async function shareScheme(){
   if(!S.policies.length){ mkToast('未有保單，加咗保單先分享'); return; }
