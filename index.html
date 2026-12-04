@@ -125,7 +125,11 @@
 html{-webkit-text-size-adjust:100%}
 body{margin:0;background:var(--mk-bg);color:var(--mk-ink);font-family:var(--mk-sans);font-size:15px;line-height:1.6}
 .num{font-family:var(--mk-num);font-variant-numeric:tabular-nums}
-.band{height:4px;background:var(--mk-brand)}
+.band{height:4px;background:var(--view-c,var(--mk-brand))}
+/* 功能分頁（標準三級用色第 2 級）：客戶＝宏利綠（首頁類）、輸入資料＝分類 1、檢視報告＝分類 2；色帶同內容底色跟分頁 */
+body[data-view=input]{--view-c:var(--mk-cat-1);--view-soft:var(--mk-cat-1-soft)}
+body[data-view=report]{--view-c:var(--mk-cat-2);--view-soft:var(--mk-cat-2-soft)}
+body[data-view]{background:var(--view-soft,var(--mk-bg))}
 main{padding:20px 0 8px}
 .view[hidden]{display:none}
 h1,h2,h3{color:var(--mk-deep);line-height:1.3;margin:0}
@@ -227,7 +231,9 @@ body.locked main,body.locked .mk-header{visibility:hidden}
 .r-sec h2{margin:0 0 8px;font-size:18px}
 .r-sec h2 .n{font:700 14px var(--mk-num);color:#fff;background:var(--mk-deep);border-radius:6px;padding:1px 7px;margin-right:8px;vertical-align:2px}
 table.rt{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.45}
-table.rt th{background:var(--mk-deep);color:#fff;font-weight:700;text-align:left;padding:7px 8px;vertical-align:bottom;font-size:13px}
+table.rt th{background:var(--mk-deep);color:#fff;font-weight:700;text-align:left;padding:7px 8px;vertical-align:bottom;font-size:13px;white-space:nowrap}
+table.rt td.nw,table.rt .nw{white-space:nowrap}
+.rt-pol .kv{white-space:nowrap}
 table.rt td{padding:7px 8px;border-bottom:1px solid var(--mk-line);vertical-align:top}
 table.rt tr{break-inside:avoid}
 table.rt tbody tr:nth-child(even) td{background:#FAFBFB}
@@ -270,7 +276,7 @@ td.catcell{border-left:4px solid var(--c)}
 .mk-footer .fdisc{margin:18px 0 0;line-height:1.6}
 @media print{
   @page{size:A4 landscape;margin:9mm 10mm}
-  html,body{background:#fff;font-size:9.5pt}
+  html,body,body[data-view]{background:#fff!important;font-size:9.5pt}
   .mk-header,.band,#viewInput,#viewClients,.mk-no-print,dialog{display:none!important}
   #viewReport{display:block!important}
   main{padding:0}
@@ -315,8 +321,8 @@ td.catcell{border-left:4px solid var(--c)}
     <a class="mk-title" href="./"><img class="mk-logo" src="favicon.svg" alt="" width="34" height="34"><span class="mk-name">綜合保單檢視<small class="mk-sub">整合多份保單，看清保障缺口</small></span></a>
     <nav class="mk-tabs" aria-label="分頁" role="tablist">
       <button type="button" class="mk-tab" role="tab" data-view="clients" aria-selected="true">客戶</button>
-      <button type="button" class="mk-tab" role="tab" data-view="input" aria-selected="false">輸入資料</button>
-      <button type="button" class="mk-tab" role="tab" data-view="report" aria-selected="false">檢視報告</button>
+      <button type="button" class="mk-tab mk-cat-1" role="tab" data-view="input" aria-selected="false">輸入資料</button>
+      <button type="button" class="mk-tab mk-cat-2" role="tab" data-view="report" aria-selected="false">檢視報告</button>
     </nav>
     <div class="mk-actions">
       <button type="button" class="mk-share-btn" onclick="shareScheme()">分享<span class="mk-long">呢個方案</span></button>
@@ -351,6 +357,7 @@ td.catcell{border-left:4px solid var(--c)}
     <div class="cbar">
       <button type="button" class="btn ghost sm" onclick="showView('clients',true)">← 客戶列表</button>
       <div class="cbar-name"><b id="cbName"></b><span class="syncline" id="syncLine"></span></div>
+      <button type="button" class="btn ghost sm" onclick="syncNow()" id="syncBtn">立即同步</button>
       <button type="button" class="btn ghost sm" onclick="lockNow()" data-lockon hidden>上鎖</button>
       <button type="button" class="btn danger sm" onclick="deleteClient()">刪除此客戶</button>
     </div>
@@ -670,7 +677,7 @@ function persist(){
 }
 function save(){
   if(readOnly||!S.id) return;
-  S.updatedAt=Date.now(); DB.clients[S.id]=S; DB.current=S.id; persist();
+  S.updatedAt=Date.now(); DB.clients[S.id]=S; DB.current=S.id; markDirty(S.id); persist();
   setSync(remoteCfg()?'warn':'', remoteCfg()?'未同步…':'已儲存在這部裝置（未接駁 Google Sheet）');
   schedulePush();
 }
@@ -701,28 +708,46 @@ function setRemote(cfg){
   if(!LOCK){ try{ if(cfg) localStorage.setItem(STORE_REMOTE,JSON.stringify(cfg)); else localStorage.removeItem(STORE_REMOTE); }catch(e){} }
   persist();
 }
-async function api(action, extra, cfg){
+async function api(action, extra, cfg, keep){
   cfg=cfg||remoteCfg(); if(!cfg) throw new Error('未接駁 Google Sheet');
-  const res=await fetch(cfg.url,{method:'POST',body:JSON.stringify(Object.assign({action,pass:cfg.pass},extra||{}))});
+  const body=JSON.stringify(Object.assign({action,pass:cfg.pass},extra||{}));
+  const res=await fetch(cfg.url,{method:'POST',body,keepalive:!!keep&&body.length<60000}).catch(()=>{ throw new Error(navigator.onLine===false?'冇網絡':'連唔到接駁器'); });
   const j=await res.json().catch(()=>({ok:false,error:'接駁器回應唔係 JSON（檢查網址同部署存取權）'}));
   if(!j.ok) throw new Error(j.error||'接駁器出錯');
   return j;
 }
 function clean(c){ const o=JSON.parse(JSON.stringify(c)); (o.policies||[]).forEach(p=>delete p.raw); return o; }
 function setSync(cls,msg){ const el=$('#syncLine'); if(el){el.className='syncline '+(cls||'');el.textContent=msg;} }
-function schedulePush(){ if(!remoteCfg()) return; clearTimeout(pushTimer); pushTimer=setTimeout(pushNow,1500); }
-async function pushNow(c){
+function schedulePush(){ if(!remoteCfg()) return; clearTimeout(pushTimer); pushTimer=setTimeout(()=>flushDirty(),1500); }
+/* 未上 Sheet 嘅客戶記喺 DB.dirty（重開頁面都記得）；失敗會自動再試（10 秒、30 秒、1 分鐘，之後每 2 分鐘），網絡恢復、轉 app、熄頁面前都會試 */
+function markDirty(id){ DB.dirty=DB.dirty||[]; if(id&&!DB.dirty.includes(id)) DB.dirty.push(id); }
+let retryT=null, retryN=0, flushing=false;
+function scheduleRetry(){ clearTimeout(retryT); const d=[10,30,60,120][Math.min(retryN,3)]*1000; retryN++; retryT=setTimeout(()=>flushDirty(),d); }
+async function pushNow(c,keep){
   c=c||S; if(!remoteCfg()||!c.id) return;
   if(c===S) setSync('warn','同步緊 Google Sheet…');
-  try{ await api('save',{client:clean(c),summary:summary(c)}); if(c===S) setSync('ok','已同步到 Google Sheet（'+stamp(Date.now()).slice(11)+'）');
+  const ver=c.updatedAt;
+  try{ await api('save',{client:clean(c),summary:summary(c)},null,keep);
+    if(!DB.clients[c.id]||DB.clients[c.id].updatedAt===ver) DB.dirty=(DB.dirty||[]).filter(x=>x!==c.id);  // 同步期間又改過就留低再推
+    persist(); retryN=0; clearTimeout(retryT);
+    if(c===S) setSync('ok','已同步到 Google Sheet（'+stamp(Date.now()).slice(11)+'）');
     if(RLIST){ const s=summary(c), i=RLIST.findIndex(x=>x.id===c.id); if(i>=0) RLIST[i]=s; else RLIST.push(s); } }
-  catch(e){ if(c===S) setSync('err','同步失敗：'+e.message+'。資料已存在這部裝置，改動後會再試。'); throw e; }
+  catch(e){ if(c===S) setSync('err','同步失敗：'+e.message+'。資料已存在這部裝置，稍後會自動再試。'); scheduleRetry(); throw e; }
 }
+async function flushDirty(keep){
+  if(!remoteCfg()||readOnly||flushing) return; flushing=true; clearTimeout(pushTimer); pushTimer=null;
+  try{ for(const id of [...(DB.dirty||[])]){ const c=DB.clients[id]; if(!c){ DB.dirty=DB.dirty.filter(x=>x!==id); continue; } try{ await pushNow(c,keep); }catch(e){ break; } } }
+  finally{ flushing=false; }
+}
+function syncNow(){ if(!remoteCfg()){ openSettings(); return; } markDirty(S.id); retryN=0; flushDirty(); }
+addEventListener('online',()=>{ retryN=0; flushDirty(); });
+document.addEventListener('visibilitychange',()=>{ if(document.hidden&&(DB.dirty||[]).length) flushDirty(true); });
+addEventListener('pagehide',()=>{ if((DB.dirty||[]).length) flushDirty(true); });
 async function syncList(){
   const line=$('#connLine'), cfg=remoteCfg();
   if(!cfg){ line.className='syncline warn'; line.textContent='未接駁 Google Sheet：客戶資料只存在這部裝置。撳「Google Sheet 設定」接駁。'; RLIST=null; renderClients(); return; }
   line.className='syncline'; line.textContent='讀取緊 Google Sheet…';
-  try{ RLIST=(await api('list')).clients||[]; line.className='syncline ok'; line.textContent='已接駁 Google Sheet（共 '+RLIST.length+' 位客戶）'; }
+  try{ RLIST=(await api('list')).clients||[]; line.className='syncline ok'; line.textContent='已接駁 Google Sheet（共 '+RLIST.length+' 位客戶）'; setTimeout(()=>flushDirty(),0); }
   catch(e){ line.className='syncline err'; line.textContent='讀取 Google Sheet 失敗：'+e.message+'。暫時顯示這部裝置的資料。'; RLIST=null; }
   renderClients();
 }
@@ -808,7 +833,7 @@ function startIdle(){
 function lockButtons(){ if(!$('#viewClients').hidden) renderClients(); document.querySelectorAll('[data-lockon]').forEach(b=>b.hidden=!LOCK); $('#lockBtn').textContent=LOCK?'密碼鎖設定':'本機密碼鎖'; }
 async function lockNow(){
   if(!LOCK){ openLockSettings(); return; }
-  if(pushTimer){ clearTimeout(pushTimer); pushTimer=null; try{ await pushNow(); }catch(e){} }
+  if((DB.dirty||[]).length){ try{ await flushDirty(); }catch(e){} }
   await writeChain;
   location.reload();   // 清走記憶體入面嘅資料，重新顯示上鎖畫面
 }
@@ -868,7 +893,7 @@ function renderClients(){
   box.innerHTML='<div class="clist">'+list.map(c=>'<button type="button" class="ccard" data-id="'+esc(c.id)+'"><b>'+(esc(c.name)||'未命名客戶')+'</b>'+
     '<span>'+(has(c.age)?esc(c.age)+' 歲｜':'')+(+c.policies||0)+' 份保單'+(+c.premium?'｜每年保費 '+hk(+c.premium):'')+'</span>'+
     (c.companies?'<span>'+esc(c.companies)+'</span>':'')+
-    '<span class="when">更新：'+stamp(+c.updatedAt)+(RLIST&&!c.remote?'｜<span style="display:inline;color:var(--mk-warn)">只在這部裝置</span>':'')+(c.newerLocal?'｜<span style="display:inline;color:var(--mk-warn)">未同步</span>':'')+'</span></button>').join('')+'</div>';
+    '<span class="when">更新：'+stamp(+c.updatedAt)+(RLIST&&!c.remote?'｜<span style="display:inline;color:var(--mk-warn)">只在這部裝置</span>':'')+((c.newerLocal||(DB.dirty||[]).includes(c.id))&&RLIST?'｜<span style="display:inline;color:var(--mk-warn)">未同步</span>':'')+'</span></button>').join('')+'</div>';
   box.querySelectorAll('.ccard').forEach(b=>b.addEventListener('click',()=>{ if(b.classList.contains('loading')) return; b.classList.add('loading'); b.setAttribute('aria-busy','true'); const w=b.querySelector('.when'); if(w) w.textContent='讀取中…'; openClient(b.dataset.id).finally(()=>{ b.classList.remove('loading'); b.removeAttribute('aria-busy'); }); }));
 }
 $('#q').addEventListener('input',renderClients);
@@ -898,6 +923,7 @@ async function deleteClient(){
 
 /* ---------- 分頁 ---------- */
 function showView(v,scroll){
+  document.body.dataset.view=v;
   document.querySelectorAll('.mk-tab').forEach(b=>b.setAttribute('aria-selected', b.dataset.view===v?'true':'false'));
   $('#viewClients').hidden = v!=='clients'; $('#viewInput').hidden = v!=='input'; $('#viewReport').hidden = v!=='report';
   $('#noClient').hidden = !!S.id; $('#clientWork').hidden = !S.id;
@@ -1119,22 +1145,22 @@ function renderReport(){
   // 1. 現有產品
   h+='<section class="r-sec" id="secPol"><h2><span class="n">1</span>現有產品基本資料</h2>';
   if(!P.length) h+='<p class="muted">未有保單資料。</p>';
-  else h+='<table class="rt rt-pol"><thead><tr><th style="width:13%">產品名稱</th><th style="width:7%">產品類別</th><th style="width:22%">保障內容（保額／終止日）</th><th style="width:12%">持有人／受保人／受益人</th>'+
-      '<th class="scr">生效／保障期</th><th class="prt">生效日期</th><th class="prt">保障年期</th><th style="width:9%">保費</th>'+
-      '<th class="scr">供款</th><th class="prt">保費到期日</th><th class="prt">供款年期</th><th class="prt">最後供款日期</th><th style="width:9%">主要保額</th></tr></thead><tbody>'+
+  else h+='<table class="rt rt-pol"><thead><tr><th style="width:14%">產品名稱</th><th>類別</th><th style="width:24%">保障內容（保額／終止日）</th><th style="width:13%;min-width:9.5em">相關人士</th>'+
+      '<th class="scr">生效／保障期</th><th class="prt">生效日</th><th class="prt">保障期</th><th>保費</th>'+
+      '<th class="scr">供款</th><th class="prt">保費到期</th><th class="prt">供款年期</th><th class="prt">最後供款</th><th>主要保額</th></tr></thead><tbody>'+
     P.map(p=>{
       const t=T[p.cat]||T.other, mi=mainItem(p), its=p.items||[];
       const f=v=>has(v)?esc(v):DASH;
       let cov=its.length?'<ul class="cov">'+its.map(i=>{const tt=T[i.type]||T.other;return '<li><span class="mk-dot mk-cat-'+tt.cat+'"></span>'+(esc(i.name)||tt.l)+'：'+(has(i.amount)?'<span class="num">'+money(num(i.amount),p.cur)+'</span>'+(UNIT[i.type]||''):'保額 —')+'<span class="na">｜'+(has(i.end)?(/^(至|終身|to|Whole)/i.test(i.end)?'':'至 ')+esc(i.end):'終止日 —')+'</span></li>';}).join('')+'</ul>':DASH;
       if(num(p.cashValue)||num(p.bonus)) cov+='<p class="pval">保單價值：'+(num(p.cashValue)?'保證 <span class="num">'+money(num(p.cashValue),p.cur)+'</span>':'')+(num(p.cashValue)&&num(p.bonus)?' ＋ ':'')+(num(p.bonus)?'非保證 <span class="num">'+money(num(p.bonus),p.cur)+'</span>':'')+(has(p.valueDate)?'<span class="na">（截至 '+esc(p.valueDate)+'）</span>':'')+'</p>';
       const ppl=readOnly?'<span class="na">分享連結不包括姓名</span>':['持有人','受保人','受益人'].map((l,ix)=>{const v=p[['holder','insured','beneficiary'][ix]];return l+'：'+(has(v)?esc(v):DASH);}).join('<br>');
-      const span=(lab,v)=>'<span class="na">'+lab+'</span> '+f(v);
+      const span=(lab,v)=>'<span class="kv"><span class="na">'+lab+'</span> '+f(v)+'</span>';
       return '<tr><td class="catcell mk-cat-'+t.cat+'" data-l="產品名稱"><div class="pname"><b>'+(esc(p.plan)||'—')+'</b><span>'+(esc(p.company)||'保險公司 —')+'</span></div></td>'+
-        '<td data-l="產品類別">'+catChip(p.cat)+'</td><td data-l="保障內容">'+cov+'</td><td data-l="持有人／受保人／受益人">'+ppl+'</td>'+
+        '<td data-l="類別">'+catChip(p.cat)+'</td><td data-l="保障內容">'+cov+'</td><td data-l="相關人士">'+ppl+'</td>'+
         '<td class="scr" data-l="生效／保障期">'+span('生效',p.start)+'<br>'+span('保障',p.term)+'</td>'+
-        '<td class="prt" data-l="生效日期">'+f(p.start)+'</td><td class="prt" data-l="保障年期">'+f(p.term)+'</td><td data-l="保費">'+premText(p)+'</td>'+
+        '<td class="prt nw" data-l="生效日">'+f(p.start)+'</td><td class="prt" data-l="保障期">'+f(p.term)+'</td><td data-l="保費">'+premText(p)+'</td>'+
         '<td class="scr" data-l="供款">'+span('年期',p.payYears)+'<br>'+span('下次到期',p.due)+'<br>'+span('最後供款',p.payEnd)+'</td>'+
-        '<td class="prt" data-l="保費到期日">'+f(p.due)+'</td><td class="prt" data-l="供款年期">'+f(p.payYears)+'</td><td class="prt" data-l="最後供款日期">'+f(p.payEnd)+'</td>'+
+        '<td class="prt nw" data-l="保費到期">'+f(p.due)+'</td><td class="prt nw" data-l="供款年期">'+f(p.payYears)+'</td><td class="prt nw" data-l="最後供款">'+f(p.payEnd)+'</td>'+
         '<td data-l="主要保額" class="num">'+(mi?money(num(mi.amount),p.cur)+(UNIT[mi.type]||'')+(p.cur==='USD'?'<br><span class="na">約 '+hk(toHK(mi.amount,p.cur))+'</span>':''):DASH)+'</td></tr>';
     }).join('')+'</tbody></table><p class="disc">「—」代表保單文件沒有提供這項資訊。</p>';
   h+='</section>';
@@ -1434,7 +1460,8 @@ async function handlePdfs(files){
       const txt=await pdfToText(f);
       if(txt.replace(/\s/g,'').length<40){ scan.push(f.name); S.policies.push({id:uid(),src:'pdf',checked:false,cur:'HKD',cat:'other',note:'掃描版 PDF，未能讀取文字：'+f.name,items:[]}); continue; }
       const np=parsePolicy(txt,f.name); S.policies.push(np); ok++;
-      if(!has(S.client.age)&&np.dob){ const d=new Date(np.dob.replace(/(\d{1,2})\/(\d{1,2})\/(\d{4})/,'$3-$2-$1')); if(!isNaN(d)){ const now=new Date(); let a=now.getFullYear()-d.getFullYear(); if(now<new Date(now.getFullYear(),d.getMonth(),d.getDate())) a--; if(a>0&&a<120){ S.client.age=String(a); ageNote='已按保單受保人（'+(np.insured||'')+'）出生日期填上年齡 '+a+' 歲，如受保人不是客戶本人請修改。'; } } }
+      if(!has(S.client.name)&&np.holder){ S.client.name=np.holder; ageNote+=(ageNote?' ':'')+'已按保單持有人填上稱呼「'+np.holder+'」，可以改做例如「陳先生」。'; }
+      if(!has(S.client.age)&&np.dob){ const d=new Date(np.dob.replace(/(\d{1,2})\/(\d{1,2})\/(\d{4})/,'$3-$2-$1')); if(!isNaN(d)){ const now=new Date(); let a=now.getFullYear()-d.getFullYear(); if(now<new Date(now.getFullYear(),d.getMonth(),d.getDate())) a--; if(a>0&&a<120){ S.client.age=String(a); ageNote+=(ageNote?' ':'')+'已按保單受保人（'+(np.insured||'')+'）出生日期填上年齡 '+a+' 歲，如受保人不是客戶本人請修改。'; } } }
     }catch(e){ scan.push(f.name+'（無法開啟）'); }
   }
   if(ageNote) fillForms();
