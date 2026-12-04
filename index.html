@@ -1062,7 +1062,15 @@ function sumType(type){let tot=0,n=0;S.policies.forEach(p=>(p.items||[]).forEach
 function ratio(cur,tgt){ if(cur<=0) return 'none'; const r=cur/tgt; return r<0.5?'low':r<1?'mid':'ok'; }
 
 /* ---------- 缺口分析 ---------- */
+/* 保單類別同保障項目對齊：冇項目就按類別補一項；第一項係「其他」但保單類別已改，就跟保單類別 */
+function fixItems(p){
+  if(!Array.isArray(p.items)) p.items=[];
+  if(!p.items.length&&p.cat&&p.cat!=='other') p.items=[{type:p.cat,name:p.plan||'基本計劃',amount:'',end:''}];
+  else if(p.items.length&&p.items[0].type==='other'&&p.cat&&p.cat!=='other') p.items[0].type=p.cat;
+  return p;
+}
 function gaps(){
+  S.policies.forEach(fixItems);
   const c=S.client, inc=num(c.income), hasInc=inc>0, out={};
   const need='（未填年收入，未能計算）';
   const short=(cur,tgt)=>'尚欠約 '+hk(tgt-cur)+'。';
@@ -1071,6 +1079,7 @@ function gaps(){
     const r={cur:s.n?'<span class="num">'+hk(s.tot)+'</span>（'+s.n+' 項）':'沒有保障',
       tgt:hasInc?'<span class="num">'+hk(tgt)+'</span><br><span class="na">年收入 '+tv('lifeX')+' 倍'+(num(c.debt)?'＋未償還貸款':'')+'（參考 8–10 倍）</span>':'年收入 8–10 倍'+(num(c.debt)?'＋未償還貸款':'')+need};
     if(!s.n){r.rate='none';r.gap='沒有人壽保障。可考慮安排人壽保障，令家人在收入中斷時有足夠支持。';}
+    else if(!s.tot){r.rate='na';r.gap='已有相關保單，但保單文件沒有列出保額，請核對。';}
     else if(!hasInc){r.rate='na';r.gap='請提供年收入以評估是否足夠。';}
     else {r.rate=ratio(s.tot,tgt);r.gap=r.rate==='ok'?'已達參考目標。':short(s.tot,tgt)+'可考慮補足人壽保障。';}
     r.have=s.tot; r.need=hasInc?tgt:0; out.life=r; }
@@ -1098,6 +1107,7 @@ function gaps(){
       tgt:hasInc?'<span class="num">'+hk(tgt)+'</span><br><span class="na">年收入 '+tv('ciX')+' 倍'+(tv('ciExtra')?'＋治療費 '+hk(tv('ciExtra')):'')+'（參考 3–5 倍）</span>':'年收入 3–5 倍＋治療費'+need};
     if(ca.n) r.cur+='<br><span class="na">另有癌症保障 '+hk(ca.tot)+'（只保癌症，不計入）</span>';
     if(!ci.n){r.rate='none';r.gap='沒有危疾保障。可考慮安排危疾保障，應付治療期間的收入損失及開支。';}
+    else if(!ci.tot){r.rate='na';r.gap='已有相關保單，但保單文件沒有列出保額，請核對。';}
     else if(!hasInc){r.rate='na';r.gap='請提供年收入以評估是否足夠。';}
     else {r.rate=ratio(ci.tot,tgt);r.gap=r.rate==='ok'?'已達參考目標。':short(ci.tot,tgt)+'可考慮補足危疾保障。';}
     r.have=ci.tot; r.need=hasInc?tgt:0; out.ci=r; }
@@ -1106,6 +1116,7 @@ function gaps(){
     const r={cur:s.n?'<span class="num">'+hk(s.tot)+'</span>（'+s.n+' 項）':'沒有保障',
       tgt:hasInc?'<span class="num">'+hk(tgt)+'</span><br><span class="na">年收入 '+tv('accX')+' 倍</span>':'年收入 '+tv('accX')+' 倍'+need};
     if(!s.n){r.rate='none';r.gap='沒有意外保障。可考慮安排意外保障。';}
+    else if(!s.tot){r.rate='na';r.gap='已有相關保單，但保單文件沒有列出保額，請核對。';}
     else if(!hasInc){r.rate='na';r.gap='請提供年收入以評估是否足夠。';}
     else {r.rate=ratio(s.tot,tgt);r.gap=r.rate==='ok'?'已達參考目標。':short(s.tot,tgt)+'可考慮補足意外保障。';}
     r.have=s.tot; r.need=hasInc?tgt:0; out.acc=r; }
@@ -1115,6 +1126,7 @@ function gaps(){
       tgt:hasInc?'每月 <span class="num">'+hk(tgt)+'</span><br><span class="na">月入 '+tv('diPct')+'%（參考 60–70%）</span>':'月入 60–70%'+need};
     if(ltc.n) r.cur+='<br><span class="na">另有長期護理保障 '+ltc.n+' 項</span>';
     if(!di.n){r.rate=ltc.n?'low':'none';r.gap=ltc.n?'只有長期護理保障，沒有傷殘入息。':'沒有傷殘入息保障。可考慮安排，以應付長期無法工作時的收入損失。';}
+    else if(!di.tot){r.rate='na';r.gap='已有相關保單，但保單文件沒有列出保額，請核對。';}
     else if(!hasInc){r.rate='na';r.gap='請提供年收入以評估是否足夠。';}
     else {r.rate=ratio(di.tot,tgt);r.gap=r.rate==='ok'?'已達參考目標。':'每月尚欠約 '+hk(tgt-di.tot)+'。可考慮補足傷殘入息保障。';}
     r.have=di.tot; r.need=hasInc?tgt:0; r.monthly=true; out.di=r; }
@@ -1176,13 +1188,14 @@ function gaps(){
 /* ---------- 渲染：保單列表 ---------- */
 function catChip(k){const t=T[k]||T.other;return '<span class="mk-chip mk-cat-'+t.cat+'"><span class="mk-dot"></span>'+t.l+'</span>';}
 function renderList(){
+  S.policies.forEach(fixItems);
   const n=S.policies.length;
   $('#pcount').textContent=n?'共 '+n+' 份':'';
   if(!n){$('#plist').innerHTML='<div class="empty">未有保單。上傳 PDF 或者撳「手動新增保單」。</div>';return;}
   $('#plist').innerHTML='<div class="plist">'+S.policies.map(p=>{
     const t=T[p.cat]||T.other, mi=mainItem(p);
     return '<div class="pcard mk-cat-'+t.cat+'" style="--c:var(--mk-cat-'+t.cat+')">'+
-      (p.src==='pdf'&&!p.checked?'<span class="flag">PDF 自動讀取，請核對</span>':'')+
+      (p.src==='pdf'&&!p.checked?'<span class="flag">PDF 自動讀取，請核對</span>':'')+(()=>{ const m=[]; if(!has(p.plan)) m.push('計劃名'); if(p.cat==='other'||!p.cat) m.push('類別'); if(!(p.items||[]).some(i=>has(i.amount))) m.push('保額'); if(!has(p.premium)&&p.freq!=='paid') m.push('保費'); else if(!p.freq) m.push('繳費方式'); if(!has(p.payEnd)&&!has(p.payYears)&&!['paid','s'].includes(p.freq)) m.push('供款年期'); return m.length?' <span class="flag" style="background:var(--mk-danger-soft);color:var(--mk-danger)">未填：'+m.join('、')+'</span>':''; })()+
       '<h3>'+(esc(p.plan)||'<span class="na">未填產品名稱</span>')+'</h3>'+
       '<div class="co">'+(esc(p.company)||'未填保險公司')+'</div>'+
       '<dl><dt>類別</dt><dd>'+catChip(p.cat)+'</dd>'+
@@ -1221,8 +1234,9 @@ function payText(p){
   if(p.freq==='paid') return '已繳清';
   if(p.freq==='s') return '整付';
   const now=new Date().getFullYear(); let end=yr(p.payEnd);
-  if(!end&&yr(p.start)&&num(p.payYears)) end=yr(p.start)+num(p.payYears)-1;
-  if(!end) return has(p.payYears)?'供款 '+esc(p.payYears):'';
+  const pyS=String(p.payYears||''), age=pyS.match(/(?:至|to age|age)\s*(\d{2,3})/i), yrs=!age&&pyS.match(/(\d{1,2})\s*(?:年|years?|yrs?)?/i);
+  if(!end&&yr(p.start)&&yrs) end=yr(p.start)+(+yrs[1])-1;
+  if(!end) return age?'供款至 '+age[1]+' 歲':has(p.payYears)?'供款 '+esc(p.payYears):'';
   return end<now?'已供滿':'供款至 '+end+' 年'+(end-now>0?'（尚餘 '+(end-now)+' 年）':'（今年最後一年）');
 }
 function sameName(a,b){ const n=x=>String(x||'').toUpperCase().replace(/[^A-Z一-鿿]/g,''); return n(a)&&n(b)&&(n(a)===n(b)||n(a).includes(n(b))||n(b).includes(n(a))); }
@@ -1247,9 +1261,11 @@ function amountText(p,i){
 }
 function polLine(p,i,idx,showPrem){
   const end=endText(i.end||p.term), mp=monthPrem(p);
-  const prem=showPrem?(p.freq==='paid'?'已繳清':p.freq==='s'?'整付':mp?'每月 '+hk(mp):'保費 —'):'<span class="na">保費已計入基本計劃</span>';
+  const rawPrem=has(p.premium)?money(num(p.premium),p.cur)+'<span class="na">（繳費方式未填）</span>':'保費 —';
+  const pay=showPrem?payText(p):'';
+  const prem=showPrem?(p.freq==='paid'?'已繳清':p.freq==='s'?'整付 '+(has(p.premium)?money(num(p.premium),p.cur):''):mp?'每月 '+hk(mp):rawPrem):'<span class="na">保費已計入基本計劃</span>';
   return '<div class="pl"><div class="pl-main"><span class="co">'+(esc(CO_SHORT(p.company))||'—')+'</span><b>'+(esc(/^(基本計劃|Basic Plan)?$/i.test(String(i.name||'').trim())?p.plan:i.name)||esc(p.plan)||'—')+'</b>'+flagsFor(p,i,idx)+'</div>'+
-    '<div class="pl-sub"><span class="num">'+amountText(p,i)+'</span>'+(end?'<span>'+end+'</span>':'')+'<span>'+prem+'</span></div></div>';
+    '<div class="pl-sub"><span class="num">'+amountText(p,i)+'</span>'+(end?'<span>保障'+end+'</span>':'')+'<span>'+prem+'</span>'+(showPrem&&p.freq!=='paid'&&p.freq!=='s'?'<span>'+(pay||'<span class="na">供款期 —</span>')+'</span>':'')+'</div></div>';
 }
 function bar(have,need,rate){
   if(!need) return '';
@@ -1259,6 +1275,7 @@ function bar(have,need,rate){
 function rateChip(rate,lab){ return '<span class="rate rt-'+(rate==='notapp'?'na':rate)+'">'+(lab||RATES[rate])+'</span>'; }
 
 function renderReport(){
+  S.policies.forEach(fixItems);
   const c=S.client, P=S.policies, g=gaps();
   const yearly=P.reduce((a,p)=>a+annualPrem(p),0), inc=num(c.income);
   const anyUSD=P.some(p=>p.cur==='USD');
@@ -1272,7 +1289,7 @@ function renderReport(){
     '<p class="small">資料只來自客戶提供的保單文件</p></div>';
   h+='<div class="stats">'+
     '<div class="stat"><span>每月保費合計</span><b>'+(yearly?hk(yearly/12):'—')+'</b></div>'+
-    '<div class="stat"><span>每年保費合計</span><b>'+(yearly?hk(yearly):'—')+'</b>'+(yearly&&inc?'<small>約佔年收入 '+(yearly/inc*100).toFixed(1)+'%</small>':'')+'</div>'+
+    '<div class="stat"><span>每年保費合計</span><b>'+(yearly?hk(yearly):'—')+'</b>'+(yearly&&inc?'<small>約佔年收入 '+(yearly/inc*100).toFixed(1)+'%</small>':'')+(P.filter(p=>has(p.premium)&&!p.freq).length?'<small>另有 '+P.filter(p=>has(p.premium)&&!p.freq).length+' 份未填繳費方式，未計入</small>':'')+'</div>'+
     '<div class="stat"><span>人壽保障合計</span><b>'+(g.life.have?hk(g.life.have):'—')+'</b></div>'+
     '<div class="stat"><span>危疾保障合計</span><b>'+(g.ci.have?hk(g.ci.have):'—')+'</b></div></div>';
 
@@ -1283,10 +1300,10 @@ function renderReport(){
   PROT.forEach(([k,lab,cat,rows])=>{
     const x=g[k], lines=linesFor(rows);
     const unit=x.monthly?'／月':'';
-    const sum=x.need?'<div class="adq-num"><span>現有 <b class="num">'+hk(x.have||0)+unit+'</b></span><span>參考目標 <b class="num">'+hk(x.need)+unit+'</b></span>'+(x.have<x.need?'<span class="gapt">尚欠 <b class="num">'+hk(x.need-x.have)+unit+'</b></span>':'')+'</div>':(x.have?'<div class="adq-num"><span>現有 <b class="num">'+hk(x.have)+unit+'</b></span></div>':'');
+    const sum=(x.rate==='na'&&!x.have)?'<div class="adq-num"><span>'+x.gap+'</span></div>':x.need?'<div class="adq-num"><span>現有 <b class="num">'+hk(x.have||0)+unit+'</b></span><span>參考目標 <b class="num">'+hk(x.need)+unit+'</b></span>'+(x.have<x.need?'<span class="gapt">尚欠 <b class="num">'+hk(x.need-x.have)+unit+'</b></span>':'')+'</div>':(x.have?'<div class="adq-num"><span>現有 <b class="num">'+hk(x.have)+unit+'</b></span></div>':'');
     h+='<div class="grow mk-cat-'+cat+'"><div class="g-lab"><span class="mk-dot"></span>'+lab+'</div>'+
       '<div class="g-pols">'+(lines.length?lines.join(''):'<div class="pl empty"><span class="rate rt-none">欠缺</span> 現時沒有這項保障</div>')+'</div>'+
-      '<div class="g-adq">'+rateChip(x.rate)+sum+bar(x.have||0,x.need,x.rate)+'</div></div>';
+      '<div class="g-adq">'+rateChip(x.rate)+sum+((x.rate==='na'&&!x.have)?'':bar(x.have||0,x.need,x.rate))+'</div></div>';
   });
   h+='</div></section>';
 
@@ -1357,6 +1374,12 @@ function itemRow(i){
   return d;
 }
 function addItemRow(i){ $('#items').appendChild(itemRow(i)); }
+$('#catSel').addEventListener('focus',e=>{ e.target.dataset.prev=e.target.value; });
+$('#catSel').addEventListener('change',e=>{
+  const prev=e.target.dataset.prev||'other', now=e.target.value;
+  document.querySelectorAll('#items [data-i=type]').forEach((sel,ix)=>{ if(sel.value==='other'||sel.value===prev||(ix===0&&!sel.closest('.item').querySelector('[data-i=amount]').value)) sel.value=now; });
+  e.target.dataset.prev=now;
+});
 function editPolicy(id){
   if(readOnly){mkToast('分享副本不能修改');return;}
   const p=id?S.policies.find(x=>x.id===id):{id:null,cur:'HKD',cat:'life',items:[]};
@@ -1374,6 +1397,7 @@ $('#policyForm').addEventListener('submit',e=>{
   PFIELDS.forEach(k=>{p[k]=f.elements[k].value.trim();});
   p.number=maskId(p.number);
   p.items=[...document.querySelectorAll('#items .item')].map(d=>{const o={};d.querySelectorAll('[data-i]').forEach(el=>o[el.dataset.i]=el.value.trim());return o;}).filter(o=>has(o.name)||has(o.amount));
+  fixItems(p);
   p.checked=true;
   if(!editing) S.policies.push(p);
   changed();
