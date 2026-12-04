@@ -1263,7 +1263,7 @@ async function pdfToText(file){
 function maskId(t){
   return String(t||'')
     .replace(/\b[A-Z]{1,2}\s?\d{6}\s?[\(（]?\s?[0-9A]\s?[\)）]?/g,'[已略去身份證號碼]')
-    .replace(/((?:銀行)?(?:戶口|賬戶|帳戶|賬號|帳號)(?:號碼)?|Account (?:No\.?|Number))([\s:：]*)([\d][\d\- ]{6,}\d)/gi,'$1$2[已略去戶口號碼]');
+    .replace(/((?:銀行)?(?:戶口|賬戶|帳戶|賬號|帳號)(?:號碼)?|Account (?:No\.?|Number))([\s:：]*)([\d][\d\-* ]{6,}\d)/gi,'$1$2[已略去戶口號碼]');
 }
 /* 欄位：[中文標籤, 英文標籤]；只認「標籤：值」（有冒號），表格另外處理 */
 const FIELDS={
@@ -1289,9 +1289,43 @@ function field(t,k){
 const MONEY=/(?:HK\$|US\$|港元|美元|港幣|HKD|USD|\$)\s?(\d[\d,]*(?:\.\d+)?)|(\d{1,3}(?:,\d{3})+(?:\.\d+)?)/g;
 function moneys(line){ return [...line.matchAll(MONEY)].map(m=>num(m[1]||m[2])).filter(n=>n>0); }
 function guessCat(s){
-  const rules=[['cancer',/癌症|Cancer/i],['ci',/危疾|嚴重疾病|Critical Illness/i],['cash',/住院現金|Hospital (?:Cash|Income)/i],['med',/醫療|住院|自願醫保|VHIS|Medical|Hospital/i],['acc',/意外|Accident/i],['di',/入息保障|傷殘入息|Income Protect|Disability Income/i],['inv',/投資相連|Investment[- ]Linked|ILAS/i],['ann',/年金|Annuity/i],['travel',/旅遊|Travel/i],['edu',/教育/],['sav',/儲蓄|Saving|財富|傳承|Wealth|分紅/i],['life',/人壽|壽險|定期|身故|Whole Life|Term Life|Life Plan|Protector/i]];
+  const rules=[['cancer',/癌症|Cancer/i],['ci',/危疾|嚴重疾病|Critical Illness/i],['cash',/住院現金|Hospital (?:Cash|Income)/i],['med',/醫療|住院|自願醫保|VHIS|Medical|Hospital/i],['acc',/意外|Accident/i],['di',/入息保障|傷殘入息|Income Protect|Disability Income/i],['inv',/投資相連|Investment[- ]Linked|ILAS/i],['ann',/年金|Annuity/i],['travel',/旅遊|Travel/i],['edu',/教育/],['sav',/儲蓄|Saving|Saver|Endowment|財富|傳承|Wealth|分紅/i],['life',/人壽|壽險|定期|身故|Whole Life|Term Life|Life Plan|Protector/i]];
   for(const [k,re] of rules) if(re.test(s)) return k;
   return '';
+}
+/* 表格入面嘅金額：有貨幣符號、千位逗號、兩位小數，或者 4 位以上整數（日期先抽走）*/
+const DATE_RE=/\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2}|\d{1,2}[-\/.]\d{1,2}[-\/.]\d{4}|\d{4}\s?年\s?\d{1,2}\s?月\s?\d{1,2}\s?日/g;
+const TAMT=/(?:HK\$|US\$|港元|美元|港幣|HKD|USD|\$)?\s?(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+\.\d{1,2}(?!\d)|\d{4,}(?:\.\d+)?)/g;
+function tamts(str){ return [...String(str).replace(DATE_RE,' ').matchAll(TAMT)].map(m=>num(m[1])).filter(n=>n>0); }
+const HEAD_WORDS=/Notional amount|Protection amount|Sum (?:Assured|Insured)|Face amount|Benefit amount|Coverage amount|保額|名義金額|保障額|投保額|保障金額|Premium|保費|Expiry date|到期日|終止日|保障年期|繳費年期|Benefit term|Coverage term|計劃名稱|Plan name|Basic plan|Riders?|附加保障|附加契約/gi;
+const ROW_PREFIX=/^\s*(?:基本計劃|附加契約|附加保障|附約|Basic Plan|Rider|Supplementary(?: Benefit)?)\s*[:：]?\s*/i;
+const ROW_END=/^\s*(?:Total|保費總額|總保費|保費合計|合計|Remarks|備註|Beneficiar|受益人|Policy values|保單價值|Page|頁)/i;
+function parseCoverTable(lines){
+  const rows=[]; let inT=false, n=0, cur=null;
+  for(const raw of lines){
+    const l=raw.trim();
+    const hw=(l.match(HEAD_WORDS)||[]).length;
+    if(!inT){ if(hw>=2&&!/[:：]/.test(l)&&!tamts(l).length){ inT=true; n=0; } continue; }
+    const labelLine=/[:：]/.test(l)&&!ROW_PREFIX.test(l)&&!/^[\[(（]/.test(l);
+    if(!l||ROW_END.test(l)||labelLine||++n>25){ if(rows.length) break; inT=false; continue; }
+    if(hw>=2&&!tamts(l).length) continue;                       // 第二行表頭（中文／英文）
+    const body=l.replace(ROW_PREFIX,'');
+    const lead=body.replace(DATE_RE,' ').split(/(?:HK\$|US\$|港元|美元|港幣|HKD|USD|\$)?\s?(?:\d{1,3}(?:,\d{3})+|\d+\.\d{1,2}(?!\d)|\d{4,})/)[0].replace(/\s{2,}.*$/,'').trim();
+    const isName=!/^[\[(（]/.test(lead)&&!/^(?:YES|NO|N\/A|是|否|-)$/i.test(lead)&&(/[一-鿿].*[一-鿿]/.test(lead)||/[A-Za-z]{4,}/.test(lead));
+    if(isName||!cur){ cur={name:lead,text:'',basic:!rows.length||/^\s*(?:基本|Basic)/i.test(l)}; rows.push(cur); cur.text=body.slice(body.indexOf(lead)+lead.length); }
+    else cur.text+=' '+l;
+  }
+  return rows.filter(r=>r.name).map(r=>{
+    const t=r.text, dates=t.match(DATE_RE)||[];
+    const lab=t.match(/(?:NOTIONAL AMOUNT|SUM (?:ASSURED|INSURED)|FACE AMOUNT|名義金額|保額|保障額)\s*[:：]?\s*((?:HK\$|US\$|\$)?\s?[\d,]+(?:\.\d+)?)/i);
+    let am=tamts(t), sum=0, prem=0;
+    if(lab){ sum=num(lab[1].replace(/[^\d.,]/g,'')); const i=am.indexOf(sum); if(i>=0) am.splice(i,1); prem=am.length?am[am.length-1]:0; }
+    else if(am.length){ sum=am[0]; prem=am.length>1?am[am.length-1]:0; }
+    const life=t.match(/Lifetime|Whole ?Life|終身/i), age=t.match(/(?:至|to age)\s?(\d{2,3})\s?(?:歲)?/i);
+    const end=life?'終身':age?'至 '+age[1]+' 歲':dates.length?dates[dates.length-1]:'';
+    const yrs=t.replace(DATE_RE,' ').match(/(?:^|\s)(\d{1,2})\s?(?:年|years?)(?![\u4e00-\u9fff])/i);
+    return {type:guessCat(r.name)||'other', name:r.name, amount:sum?String(sum):'', end, prem, basic:r.basic, yrs:yrs?yrs[1]+' 年':''};
+  });
 }
 function parsePolicy(text,fname){
   const t=maskId(text), lines=t.split('\n'), p={id:uid(),src:'pdf',checked:false,cur:'HKD',raw:t.slice(0,20000)};
@@ -1300,26 +1334,24 @@ function parsePolicy(text,fname){
   if(p.number) p.number=p.number.replace(/\s+/g,'');
   const usd=(t.match(/美元|US\$|USD/g)||[]).length, hkd=(t.match(/港元|港幣|HK\$|HKD/g)||[]).length; if(usd>hkd) p.cur='USD';
   if(/月繳|每月繳|Monthly/i.test(t)) p.freq='m'; else if(/季繳|每季|Quarterly/i.test(t)) p.freq='q'; else if(/半年繳|Semi-?annual/i.test(t)) p.freq='h'; else if(/整付|躉繳|Single Premium/i.test(t)) p.freq='s'; else if(/年繳|每年繳|Annual(?:ly)?\b|Yearly/i.test(t)) p.freq='y';
-  // 表格式保障詳情：每行「項目名稱 … 保額 … 年期 … 保費」
-  const items=[]; let prem=0, premRows=0;
-  lines.forEach(l=>{
-    const isRow=/^(?:基本計劃|附加契約|附加保障|附約|Basic Plan|Rider|Supplementary)/i.test(l.trim());
-    if(!isRow) return;
-    const ms=moneys(l); if(!ms.length) return;
-    const name=l.replace(/^(?:基本計劃|附加契約|附加保障|附約|Basic Plan|Rider|Supplementary)\s*[:：]?\s*/i,'').split(/\s*(?:HK\$|US\$|港元|美元|港幣|HKD|USD|\$|\d{1,3},\d{3})/)[0].trim();
-    const endM=l.match(/(終身|至\s?\d{2,3}\s?歲|Whole ?Life|to Age \d{2,3})/i), yrs=l.match(/(\d{1,2})\s?(?:年|years?)(?!期)/i);
-    items.push({type:guessCat(name)||guessCat(l)||'other', name:name, amount:String(ms[0]), end:endM?endM[1].replace(/\s/g,''):'', basic:/^(?:基本|Basic)/i.test(l.trim()), yrs:yrs?yrs[1]+' 年':''});
-    if(ms.length>1){ prem+=ms[ms.length-1]; premRows++; }
-  });
+  // 保障表：搵表頭（保額／保費／到期日等欄名），之後每行一個保障項目，到「總額／備註／受益人」為止
+  const items=parseCoverTable(lines);
   if(items.length){
     const b=items.find(i=>i.basic)||items[0];
     if(!p.plan) p.plan=b.name;
-    if(!p.term&&b.end) p.term=b.end;
     if(!p.payYears&&b.yrs) p.payYears=b.yrs;
-    if(premRows) p.premium=String(Math.round(prem*100)/100);
+    if(!p.term&&b.end) p.term=/^(終身|至)/.test(b.end)?b.end:'至 '+b.end;
+    const rowPrem=items.reduce((a,i)=>a+(i.prem||0),0);
+    if(rowPrem) p.premium=String(Math.round(rowPrem*100)/100);
     p.items=items.map(({type,name,amount,end})=>({type,name,amount,end}));
   }
-  if(!p.premium){ const m=t.match(/(?:每年保費|年繳保費|每月保費|月繳保費|總保費|保費總額|應繳保費|Annual Premium|Modal Premium|Total Premium|Premium Amount)\s*[:：]?\s*([^\n]{0,40})/i); if(m){ const ms=moneys(m[1]); if(ms.length) p.premium=String(ms[0]); } }
+  const tot=t.match(/(?:保費總額|總保費|保費合計|Total (?:modal )?premium|Modal premium)[^\n\d]{0,12}([^\n]{0,30})/i);
+  if(tot){ const a=tamts(tot[1]); if(a.length) p.premium=String(a[0]); }
+  const cur=t.match(/(?:保單貨幣|Policy currency|貨幣|Currency)\s*[:：]\s*(USD|HKD|US\$|HK\$|美元|港元)/i);
+  if(cur) p.cur=/USD|US\$|美元/i.test(cur[1])?'USD':'HKD';
+  const py=(p.plan||'').match(/PAID UP IN (\d{1,2}) YEARS?|(\d{1,2})\s?年(?:繳費|供款)/i);
+  if(py&&!p.payYears) p.payYears=(py[1]||py[2])+' 年';
+  if(!p.premium){ const m=t.match(/(?:每年保費|年繳保費|每月保費|月繳保費|總保費|保費總額|應繳保費|Annual Premium|Modal Premium|Total Premium|Premium Amount)\s*[:：]?\s*([^\n]{0,40})/i); if(m){ const ms=tamts(m[1]); if(ms.length) p.premium=String(ms[0]); } }
   if(p.plan) p.plan=p.plan.split(/\s*(?:HK\$|US\$|港元|美元|\d{1,3},\d{3})/)[0].trim();
   p.cat=guessCat(p.plan||'')||(items[0]&&items[0].type)||guessCat(t)||'other';
   if(!p.items){
