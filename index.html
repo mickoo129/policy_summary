@@ -144,7 +144,7 @@ h3{font-size:16px;font-weight:700}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 16px}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:500;color:var(--mk-ink);min-width:0}
 label.f small{font-weight:400;color:var(--mk-muted);font-size:12.5px;line-height:1.4}
-input[type=text],input[type=number],input[type=search],select,textarea{font:inherit;font-size:16px;color:var(--mk-ink);background:#fff;border:1px solid var(--mk-line);border-radius:8px;padding:8px 10px;min-height:42px;width:100%;box-shadow:none;outline:none;min-width:0}
+input[type=text],input[type=number],input[type=search],input[type=password],select,textarea{font:inherit;font-size:16px;color:var(--mk-ink);background:#fff;border:1px solid var(--mk-line);border-radius:8px;padding:8px 10px;min-height:42px;width:100%;box-shadow:none;outline:none;min-width:0}
 input:focus,select:focus,textarea:focus{border-color:var(--mk-brand)}
 textarea{min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
 .check{display:flex;align-items:center;gap:8px;font-size:15px;min-height:42px}
@@ -205,6 +205,13 @@ dialog::backdrop{background:rgba(29,43,42,.45)}
 .cbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
 .cbar-name{flex:1;min-width:160px}
 .cbar-name b{font-size:20px;color:var(--mk-deep);font-weight:900}
+/* 本機密碼鎖 */
+.lock{position:fixed;inset:0;z-index:2000;background:var(--mk-deep);display:flex;align-items:center;justify-content:center;padding:16px}
+.lock[hidden]{display:none}
+.lock-card{width:min(360px,100%);background:#fff;border-radius:18px;padding:28px 24px 18px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;box-shadow:0 20px 50px -10px rgba(0,0,0,.35)}
+.lock-card h2{font-size:20px}.lock-card p{margin:0}
+.lock-card input{text-align:center;font:600 22px var(--mk-num);letter-spacing:.3em}
+body.locked main,body.locked .mk-header{visibility:hidden}
 /* 報告 */
 .report{background:#fff;border:1px solid var(--mk-line);border-radius:14px;padding:22px 24px}
 .r-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--mk-brand);padding-bottom:10px;margin-bottom:14px}
@@ -317,7 +324,7 @@ td.catcell{border-left:4px solid var(--c)}
     <div class="card">
       <div class="card-head">
         <div><h2>客戶</h2><p class="small muted" style="margin:2px 0 0">將不同公司、不同計劃的保單整合成一份報告。揀客戶 → 更新資料或保單 → 出檢視報告。</p></div>
-        <div class="btns"><button type="button" class="btn primary" onclick="newClient()">＋ 新增客戶</button><button type="button" class="btn ghost" onclick="openSettings()">Google Sheet 設定</button></div>
+        <div class="btns"><button type="button" class="btn primary" onclick="newClient()">＋ 新增客戶</button><button type="button" class="btn ghost" onclick="openSettings()">Google Sheet 設定</button><button type="button" class="btn ghost" onclick="openLockSettings()" id="lockBtn">本機密碼鎖</button><button type="button" class="btn ghost" onclick="lockNow()" data-lockon hidden>上鎖</button></div>
       </div>
       <div class="syncline" id="connLine"></div>
       <input type="search" id="q" placeholder="搜尋客戶稱呼或保險公司" aria-label="搜尋客戶" style="margin-top:12px">
@@ -336,6 +343,7 @@ td.catcell{border-left:4px solid var(--c)}
     <div class="cbar">
       <button type="button" class="btn ghost sm" onclick="showView('clients',true)">← 客戶列表</button>
       <div class="cbar-name"><b id="cbName"></b><span class="syncline" id="syncLine"></span></div>
+      <button type="button" class="btn ghost sm" onclick="lockNow()" data-lockon hidden>上鎖</button>
       <button type="button" class="btn danger sm" onclick="deleteClient()">刪除此客戶</button>
     </div>
 
@@ -457,6 +465,46 @@ td.catcell{border-left:4px solid var(--c)}
 </dialog>
 <datalist id="coList"></datalist>
 
+<!-- 本機密碼鎖：上鎖畫面 -->
+<div class="lock" id="lockScreen" hidden>
+  <form class="lock-card" id="lockForm" autocomplete="off">
+    <img src="favicon.svg" alt="" width="52" height="52">
+    <h2>綜合保單檢視已上鎖</h2>
+    <p class="small muted">請輸入這部裝置的 PIN</p>
+    <input type="password" id="lockPin" inputmode="numeric" autocomplete="current-password" aria-label="PIN" required>
+    <button type="submit" class="btn primary" style="width:100%">解鎖</button>
+    <p class="status" id="lockMsg" role="status"></p>
+    <button type="button" class="btn ghost sm" onclick="forgotPin()">忘記 PIN</button>
+  </form>
+</div>
+
+<!-- 本機密碼鎖：設定 -->
+<dialog id="dlgLock" aria-label="本機密碼鎖">
+  <div class="dlg-head"><h2 style="font-size:18px">本機密碼鎖</h2><button type="button" class="btn ghost sm" onclick="dlgLock.close()">關閉</button></div>
+  <div class="dlg-body">
+    <p class="small muted" style="margin:0 0 12px">開咗之後，這部裝置每次打開工具都要輸入 PIN；客戶資料同 Google Sheet 密碼會用 PIN 加密儲存，一段時間冇用會自動上鎖。每部機（iPad、手機、電腦）各自設定。</p>
+    <div id="lockOff">
+      <div class="grid">
+        <label class="f">新 PIN<input type="password" id="pinNew" inputmode="numeric" autocomplete="new-password"><small>最少 6 個字元；長啲更安全</small></label>
+        <label class="f">再輸入一次<input type="password" id="pinNew2" inputmode="numeric" autocomplete="new-password"></label>
+        <label class="f">自動上鎖<select id="pinMin"><option value="5">5 分鐘冇用</option><option value="10" selected>10 分鐘冇用</option><option value="15">15 分鐘冇用</option><option value="30">30 分鐘冇用</option></select></label>
+      </div>
+      <p class="privacy" style="background:var(--mk-warn-soft);border-color:var(--mk-warn)">忘記 PIN 就要清除這部機的資料，已同步到 Google Sheet 的客戶可以重新接駁攞返（要記得接駁器網址同 Sheet 密碼）。</p>
+    </div>
+    <div id="lockOn" hidden>
+      <div class="grid">
+        <label class="f">自動上鎖<select id="pinMin2"><option value="5">5 分鐘冇用</option><option value="10">10 分鐘冇用</option><option value="15">15 分鐘冇用</option><option value="30">30 分鐘冇用</option></select></label>
+        <label class="f">現時 PIN（改 PIN 或關閉時要填）<input type="password" id="pinOld" inputmode="numeric" autocomplete="current-password"></label>
+        <label class="f">新 PIN（改 PIN 先填）<input type="password" id="pinChg" inputmode="numeric" autocomplete="new-password"></label>
+        <label class="f">再輸入新 PIN<input type="password" id="pinChg2" inputmode="numeric" autocomplete="new-password"></label>
+      </div>
+    </div>
+    <p class="status" id="pinStatus" role="status"></p>
+  </div>
+  <div class="dlg-foot" id="lockFootOff"><button type="button" class="btn ghost" onclick="dlgLock.close()">取消</button><button type="button" class="btn primary" onclick="doEnableLock()">開啟密碼鎖</button></div>
+  <div class="dlg-foot" id="lockFootOn" hidden><button type="button" class="btn danger" onclick="doDisableLock()">關閉密碼鎖</button><button type="button" class="btn" onclick="doChangePin()">改 PIN</button><button type="button" class="btn primary" onclick="lockNow()">立即上鎖</button></div>
+</dialog>
+
 <!-- Google Sheet 設定 -->
 <dialog id="dlgSettings" aria-label="Google Sheet 設定">
   <div class="dlg-head"><h2 style="font-size:18px">Google Sheet 設定</h2><button type="button" class="btn ghost sm" onclick="dlgSettings.close()">關閉</button></div>
@@ -518,6 +566,8 @@ const FX = {HKD:1, USD:7.8};          // 外幣折算港元（固定 7.8，見 C
 const STORE = 'mkpa-policy-summary-v2';      // 本機：所有客戶
 const STORE_V1 = 'mkpa-policy-summary-v1';
 const STORE_REMOTE = 'mkpa-policy-summary-remote'; // 本機：Google Sheet 接駁器網址同密碼（唔會放入 repo）
+const VAULT = 'mkpa-policy-summary-vault';         // 本機密碼鎖開咗：上面兩樣改為用 PIN 加密後存喺呢度
+const LOCKFAIL = 'mkpa-policy-summary-lockfail';   // 輸錯 PIN 次數（防亂試）
 const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
 const NA = '<span class="na">沒有提供資訊</span>';
 
@@ -595,7 +645,15 @@ const uid = ()=>Math.random().toString(36).slice(2,9);
 const tv = k=>num(S.targets[k]!=null&&S.targets[k]!==''?S.targets[k]:DEF_T[k]);
 
 /* ---------- 儲存（本機 + Google Sheet）---------- */
-function persist(){ try{localStorage.setItem(STORE, JSON.stringify(DB));}catch(e){} }
+let REMOTE = null;      // Google Sheet 接駁器設定（記憶體）
+let LOCK = null;        // 本機密碼鎖：{key, salt, iter, minutes}；null＝冇開
+let writeChain = Promise.resolve();
+function persist(){
+  if(readOnly) return writeChain;
+  if(LOCK){ writeChain=writeChain.then(sealWrite).catch(e=>console.warn('加密儲存失敗',e)); return writeChain; }
+  try{localStorage.setItem(STORE, JSON.stringify(DB));}catch(e){}
+  return writeChain;
+}
 function save(){
   if(readOnly||!S.id) return;
   S.updatedAt=Date.now(); DB.clients[S.id]=S; DB.current=S.id; persist();
@@ -609,8 +667,10 @@ function load(){
     if(o&&o.policies&&(o.policies.length||(o.client&&o.client.name))){ const id=newId(); DB.clients[id]=Object.assign(blank(id),o,{id,updatedAt:Date.now()}); persist(); }
     localStorage.removeItem(STORE_V1);
   }catch(e){}
-  if(DB.current&&DB.clients[DB.current]) S=DB.clients[DB.current];
+  try{ REMOTE=JSON.parse(localStorage.getItem(STORE_REMOTE)||'null'); }catch(e){ REMOTE=null; }
+  pickCurrent();
 }
+function pickCurrent(){ if(DB.current&&DB.clients[DB.current]) S=DB.clients[DB.current]; }
 function changed(){ save(); renderAll(); }
 function newId(){ const d=new Date(); return 'C'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+uid().slice(0,5); }
 function stamp(t){ if(!t) return '—'; const d=new Date(t); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
@@ -621,7 +681,12 @@ function summary(c){
 }
 
 /* ---------- Google Sheet（Apps Script 接駁器）---------- */
-function remoteCfg(){ try{const r=JSON.parse(localStorage.getItem(STORE_REMOTE)||'null'); return r&&r.url&&r.pass?r:null;}catch(e){return null;} }
+function remoteCfg(){ return REMOTE&&REMOTE.url&&REMOTE.pass?REMOTE:null; }
+function setRemote(cfg){
+  REMOTE=cfg;
+  if(!LOCK){ try{ if(cfg) localStorage.setItem(STORE_REMOTE,JSON.stringify(cfg)); else localStorage.removeItem(STORE_REMOTE); }catch(e){} }
+  persist();
+}
 async function api(action, extra, cfg){
   cfg=cfg||remoteCfg(); if(!cfg) throw new Error('未接駁 Google Sheet');
   const res=await fetch(cfg.url,{method:'POST',body:JSON.stringify(Object.assign({action,pass:cfg.pass},extra||{}))});
@@ -654,20 +719,125 @@ async function testSettings(){
   if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(cfg.url)){ st.textContent='網址應該係 https://script.google.com/macros/s/…/exec'; return; }
   if(!cfg.pass){ st.textContent='請填密碼。'; return; }
   st.textContent='測試緊…';
-  try{ await api('ping',{},cfg); localStorage.setItem(STORE_REMOTE,JSON.stringify(cfg)); st.textContent='接駁成功。'; mkToast('已接駁 Google Sheet'); dlgSettings.close(); syncList(); }
+  try{ await api('ping',{},cfg); setRemote(cfg); st.textContent='接駁成功。'; mkToast('已接駁 Google Sheet'); dlgSettings.close(); syncList(); }
   catch(e){ st.textContent='接駁失敗：'+e.message; }
 }
 async function copyCode(btn){
   try{ const t=await (await fetch('apps-script/Code.gs',{cache:'no-store'})).text(); await navigator.clipboard.writeText(t); btn.textContent='已複製'; }
   catch(e){ window.open('apps-script/Code.gs','_blank'); }
 }
-function disconnect(){ if(!confirm('中斷接駁？Google Sheet 入面嘅資料唔會刪除，這部裝置會唔再同步。')) return; try{localStorage.removeItem(STORE_REMOTE);}catch(e){} dlgSettings.close(); syncList(); }
+function disconnect(){ if(!confirm('中斷接駁？Google Sheet 入面嘅資料唔會刪除，這部裝置會唔再同步。')) return; setRemote(null); dlgSettings.close(); syncList(); }
 async function uploadAllLocal(){
   if(!remoteCfg()){ $('#setStatus').textContent='請先測試並儲存接駁。'; return; }
   const all=Object.values(DB.clients); let ok=0;
   $('#setStatus').textContent='上傳緊 '+all.length+' 位客戶…';
   for(const c of all){ try{ await pushNow(c); ok++; }catch(e){} }
   $('#setStatus').textContent='已上傳 '+ok+'／'+all.length+' 位客戶。'; syncList();
+}
+
+/* ---------- 本機密碼鎖（PBKDF2 + AES-GCM，Web Crypto）---------- */
+const PBKDF2_ITER = 310000;
+function b64(u){ let s=''; for(let i=0;i<u.length;i+=0x8000) s+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000)); return btoa(s); }
+function ub64(s){ return Uint8Array.from(atob(s),c=>c.charCodeAt(0)); }
+async function deriveKey(pin,salt,iter){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pin),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+async function sealWrite(){
+  if(!LOCK) return;
+  const iv=crypto.getRandomValues(new Uint8Array(12));
+  const pt=new TextEncoder().encode(JSON.stringify({db:DB,remote:REMOTE}));
+  const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},LOCK.key,pt));
+  localStorage.setItem(VAULT,JSON.stringify({v:1,salt:b64(LOCK.salt),iter:LOCK.iter,minutes:LOCK.minutes,iv:b64(iv),ct:b64(ct)}));
+}
+function vault(){ try{ return JSON.parse(localStorage.getItem(VAULT)||'null'); }catch(e){ return null; } }
+async function tryPin(pin){ // 啱就回傳 {key,data}，錯就 throw
+  const v=vault(); const salt=ub64(v.salt); const key=await deriveKey(pin,salt,v.iter);
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(v.iv)},key,ub64(v.ct));
+  return {key,salt,iter:v.iter,minutes:v.minutes||10,data:JSON.parse(new TextDecoder().decode(pt))};
+}
+function failInfo(){ try{ return JSON.parse(localStorage.getItem(LOCKFAIL)||'{"n":0,"until":0}'); }catch(e){ return {n:0,until:0}; } }
+function showLock(){
+  document.body.classList.add('locked'); $('#lockScreen').hidden=false; $('#lockMsg').textContent='';
+  setTimeout(()=>$('#lockPin').focus(),50);
+  return new Promise(done=>{
+    $('#lockForm').onsubmit=async e=>{
+      e.preventDefault(); const msg=$('#lockMsg'), f=failInfo();
+      if(Date.now()<f.until){ msg.textContent='輸錯太多次，請 '+Math.ceil((f.until-Date.now())/1000)+' 秒後再試。'; return; }
+      msg.textContent='解鎖中…';
+      try{
+        const r=await tryPin($('#lockPin').value);
+        LOCK={key:r.key,salt:r.salt,iter:r.iter,minutes:r.minutes};
+        DB=r.data.db||{clients:{},current:null}; REMOTE=r.data.remote||null;
+        localStorage.removeItem(LOCKFAIL);
+        $('#lockPin').value=''; $('#lockScreen').hidden=true; document.body.classList.remove('locked');
+        done();
+      }catch(err){
+        f.n=(f.n||0)+1; if(f.n>=5) f.until=Date.now()+Math.min(30000*Math.pow(2,f.n-5),15*60000);
+        localStorage.setItem(LOCKFAIL,JSON.stringify(f));
+        msg.textContent='PIN 唔啱。'+(f.n>=5?'請稍後再試。':''); $('#lockPin').select();
+      }
+    };
+  });
+}
+let idleT=null, hiddenAt=0, idleBound=false;
+function idleReset(){ clearTimeout(idleT); if(LOCK) idleT=setTimeout(lockNow,LOCK.minutes*60000); }
+function startIdle(){
+  if(!idleBound){
+    ['pointerdown','keydown','input','scroll','touchstart'].forEach(ev=>addEventListener(ev,idleReset,{passive:true,capture:true}));
+    document.addEventListener('visibilitychange',()=>{ if(document.hidden) hiddenAt=Date.now(); else if(LOCK&&hiddenAt&&Date.now()-hiddenAt>LOCK.minutes*60000) lockNow(); });
+    idleBound=true;
+  }
+  idleReset(); lockButtons();
+}
+function lockButtons(){ if(!$('#viewClients').hidden) renderClients(); document.querySelectorAll('[data-lockon]').forEach(b=>b.hidden=!LOCK); $('#lockBtn').textContent=LOCK?'密碼鎖設定':'本機密碼鎖'; }
+async function lockNow(){
+  if(!LOCK){ openLockSettings(); return; }
+  if(pushTimer){ clearTimeout(pushTimer); pushTimer=null; try{ await pushNow(); }catch(e){} }
+  await writeChain;
+  location.reload();   // 清走記憶體入面嘅資料，重新顯示上鎖畫面
+}
+const dlgLock=$('#dlgLock');
+function openLockSettings(){
+  ['pinNew','pinNew2','pinOld','pinChg','pinChg2'].forEach(id=>$('#'+id).value=''); $('#pinStatus').textContent='';
+  $('#lockOff').hidden=!!LOCK; $('#lockFootOff').hidden=!!LOCK; $('#lockOn').hidden=!LOCK; $('#lockFootOn').hidden=!LOCK;
+  if(LOCK) $('#pinMin2').value=String(LOCK.minutes);
+  dlgLock.showModal();
+}
+$('#pinMin2').addEventListener('change',e=>{ if(LOCK){ LOCK.minutes=+e.target.value; persist(); idleReset(); mkToast('已改為 '+LOCK.minutes+' 分鐘冇用自動上鎖'); } });
+function pinOk(a,b){ if((a||'').length<6) return '新 PIN 最少要 6 個字元。'; if(a!==b) return '兩次輸入嘅 PIN 唔一樣。'; return ''; }
+async function enableLock(pin,minutes){
+  const salt=crypto.getRandomValues(new Uint8Array(16));
+  LOCK={key:await deriveKey(pin,salt,PBKDF2_ITER),salt,iter:PBKDF2_ITER,minutes};
+  await persist();
+  if(!vault()) throw new Error('儲存失敗');
+  localStorage.removeItem(STORE); localStorage.removeItem(STORE_REMOTE);
+}
+async function doEnableLock(){
+  if(!window.crypto||!crypto.subtle){ $('#pinStatus').textContent='呢個瀏覽器唔支援加密，請用最新版 Safari／Chrome。'; return; }
+  const err=pinOk($('#pinNew').value,$('#pinNew2').value); if(err){ $('#pinStatus').textContent=err; return; }
+  $('#pinStatus').textContent='設定中…';
+  try{ await enableLock($('#pinNew').value,+$('#pinMin').value); dlgLock.close(); startIdle(); mkToast('已開啟本機密碼鎖'); }
+  catch(e){ LOCK=null; $('#pinStatus').textContent='設定失敗：'+e.message; }
+}
+async function checkOld(){ try{ await tryPin($('#pinOld').value); return true; }catch(e){ $('#pinStatus').textContent='現時 PIN 唔啱。'; return false; } }
+async function doChangePin(){
+  const err=pinOk($('#pinChg').value,$('#pinChg2').value); if(err){ $('#pinStatus').textContent=err; return; }
+  $('#pinStatus').textContent='檢查中…'; if(!await checkOld()) return;
+  await enableLock($('#pinChg').value,LOCK.minutes); dlgLock.close(); mkToast('已改 PIN');
+}
+async function doDisableLock(){
+  $('#pinStatus').textContent='檢查中…'; if(!await checkOld()) return;
+  if(!confirm('關閉密碼鎖？客戶資料會以不加密方式存喺這部機。')) return;
+  LOCK=null; clearTimeout(idleT);
+  try{ localStorage.setItem(STORE,JSON.stringify(DB)); if(REMOTE) localStorage.setItem(STORE_REMOTE,JSON.stringify(REMOTE)); localStorage.removeItem(VAULT); }catch(e){}
+  dlgLock.close(); lockButtons(); mkToast('已關閉本機密碼鎖');
+}
+function forgotPin(){
+  if(!confirm('忘記 PIN 只可以清除這部機的全部客戶資料同 Google Sheet 接駁設定。\n已同步到 Google Sheet 的資料不受影響，之後重新接駁就可以攞返。\n確定清除？')) return;
+  if(!confirm('再確認一次：清除這部機的資料？此動作不能復原。')) return;
+  [VAULT,STORE,STORE_REMOTE,LOCKFAIL].forEach(k=>{ try{localStorage.removeItem(k);}catch(e){} });
+  location.reload();
 }
 
 /* ---------- 客戶 ---------- */
@@ -677,7 +847,7 @@ function renderClients(){
   (RLIST||[]).forEach(r=>{ const l=map[r.id]; map[r.id]=Object.assign({},r,{local:!!l, newerLocal:l&&l.updatedAt>(+r.updatedAt||0), remote:true}); if(l&&l.updatedAt>(+r.updatedAt||0)) Object.assign(map[r.id],{name:l.name,age:l.age,policies:l.policies,companies:l.companies,premium:l.premium,updatedAt:l.updatedAt}); });
   let list=Object.values(map).sort((a,b)=>(+b.updatedAt||0)-(+a.updatedAt||0));
   if(q) list=list.filter(c=>(String(c.name)+' '+String(c.companies)).toLowerCase().includes(q));
-  if(RLIST){ const l=$('#connLine'); l.className='syncline ok'; l.textContent='已接駁 Google Sheet（共 '+RLIST.length+' 位客戶）'; }
+  if(RLIST){ const l=$('#connLine'); l.className='syncline ok'; l.textContent='已接駁 Google Sheet（共 '+RLIST.length+' 位客戶）'+(LOCK?'｜已開本機密碼鎖':'｜建議開「本機密碼鎖」'); }
   const box=$('#clist');
   if(!list.length){ box.innerHTML='<div class="empty">'+(q?'搵唔到「'+esc(q)+'」。':'未有客戶。撳「＋ 新增客戶」開始。')+'</div>'; return; }
   box.innerHTML='<div class="clist">'+list.map(c=>'<button type="button" class="ccard" data-id="'+esc(c.id)+'"><b>'+(esc(c.name)||'未命名客戶')+'</b>'+
@@ -1187,8 +1357,12 @@ drop.addEventListener('drop',e=>handlePdfs(e.dataTransfer.files));
 
 /* ---------- 開始 ---------- */
 (async function init(){
-  const m=location.hash.match(/s=([A-Za-z0-9_\-]+)/);
-  if(m){ try{ S=await unpackShare(m[1]); readOnly=true; }catch(e){ load(); } } else load();
+  let m=location.hash.match(/s=([A-Za-z0-9_\-]+)/);
+  if(m){ try{ S=await unpackShare(m[1]); readOnly=true; }catch(e){ m=null; } }
+  if(!readOnly){
+    if(vault()){ await showLock(); pickCurrent(); startIdle(); }
+    else load();
+  }
   bindForms(); fillForms(); renderAll();
   if(readOnly){ document.querySelectorAll('.mk-tab').forEach(b=>{ if(b.dataset.view!=='report') b.style.display='none'; }); showView('report'); }
   else { showView('clients'); syncList(); }

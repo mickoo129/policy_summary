@@ -41,6 +41,7 @@ MKPA 工具之一。呢個 repo 只放呢一個工具，獨立部署去 Netlify�
 - **檔案結構**：單一靜態檔案 `index.html`，唔使 build；`apps-script/Code.gs` 係放喺用家 Google Sheet 入面嘅接駁器（Netlify 會一齊發布，工具「複製接駁器代碼」掣會讀呢個檔）。
 - **儲存**：
   - 本機：`localStorage` `mkpa-policy-summary-v2`（全部客戶），`mkpa-policy-summary-remote`（接駁器網址同密碼）。
+  - **本機密碼鎖**（每部機各自設定，2026 年 12 月用家要求）：開咗之後上面兩樣唔再明文存，改為用 PIN 加密（PBKDF2-SHA256 310,000 次 + AES-GCM，Web Crypto）存喺 `mkpa-policy-summary-vault`；每次打開要輸入 PIN，閒置（5／10／15／30 分鐘，預設 10）或者轉去其他 app 超過時間就自動上鎖（`location.reload()` 清走記憶體）。輸錯 5 次開始要等（30 秒起，每次加倍，最多 15 分鐘，記喺 `mkpa-policy-summary-lockfail`）。忘記 PIN 只可以清除本機資料，再重新接駁 Google Sheet。分享連結（唯讀）唔使 PIN。限制：防嘅係「有人拎住部機」；如果有人抄走成個瀏覽器儲存再離線試，6 位數字 PIN 擋唔到好耐，所以介面建議用長啲嘅 PIN。
   - Google Sheet：用家自己嘅 Sheet + Apps Script 網頁應用程式（存取權「所有人」，靠 Script Properties 嘅 `PASSCODE` 保護）。工作表「客戶」每客一行（摘要欄位 + 第 9 欄完整 JSON）、「修改記錄」、「已刪除」（刪除會搬去呢度，唔會真係刪）。**PASSCODE 同接駁器網址唔可以寫入 repo。**
   - 同步：每次改動 1.5 秒後自動 `save`；打開客戶時，Sheet 版本較新就用 Sheet 版本（最後寫入為準，冇多人同時編輯保護）。PDF 讀到嘅原文（`raw`）只留喺本機，唔上 Sheet（每格上限 50,000 字）。
   - 接駁器 API：`POST`（`text/plain` JSON）`{action: ping|list|get|save|delete, pass, id, client, summary}`。改 `Code.gs` 之後用家要喺 Apps Script「管理部署作業 → 新版本」先生效，要提用家。
