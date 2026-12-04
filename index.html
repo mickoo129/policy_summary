@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>綜合保單檢視｜MKPA</title>
+<meta name="robots" content="noindex, nofollow">
+<meta name="description" content="將不同保險公司、不同計劃的保單整合成一份清晰報告，看清現有保障及缺口。">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#0E5E57">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Noto+Sans+HK:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+/* ===== MKPA 統一標準（由 _standard/mkpa.css 複製，修改請先改呢份再同步到各工具）===== */
+:root{
+  --mk-brand:#00A758; --mk-brand-ink:#00753E; --mk-brand-soft:#E6F6EE; --mk-brand-line:#B4E2C8;
+  --mk-deep:#0E5E57; --mk-ink:#1D2B2A; --mk-muted:#5B6B6A;
+  --mk-bg:#F6F9F8; --mk-surface:#FFFFFF; --mk-line:#E3E9E7;
+  --mk-warn:#8A5B00; --mk-warn-soft:#FFF5DC; --mk-danger:#C62828; --mk-danger-soft:#FDECEC;
+  --mk-sans:"Noto Sans HK","PingFang HK","Microsoft JhengHei",system-ui,sans-serif;
+  --mk-num:"Barlow","Noto Sans HK",system-ui,sans-serif;
+  --mk-max:1320px;                        /* 內容最闊 */
+  --mk-gutter:clamp(16px,3vw,32px);       /* 兩邊留白：手機 16px → 桌面 32px */
+  /* 分類色盤：主色（圓點、色條、圖表）／ -ink 白底寫字 ／ -soft 淺底 */
+  --mk-cat-1:#3072D4; --mk-cat-1-ink:#3072D4; --mk-cat-1-soft:#F1F5FC;   /* 1 醫療／住院 */
+  --mk-cat-2:#D86F35; --mk-cat-2-ink:#B95924; --mk-cat-2-soft:#FCF5F1;   /* 2 人壽／身故 */
+  --mk-cat-3:#953CB3; --mk-cat-3-ink:#953CB3; --mk-cat-3-soft:#F8F1FA;   /* 3 危疾 */
+  --mk-cat-4:#158E92; --mk-cat-4-ink:#138185; --mk-cat-4-soft:#EFF7F7;   /* 4 意外 */
+  --mk-cat-5:#C29323; --mk-cat-5-ink:#926F1B; --mk-cat-5-soft:#FBF7F0;   /* 5 儲蓄／退休／強積金 */
+  --mk-cat-6:#CD486B; --mk-cat-6-ink:#CB4266; --mk-cat-6-soft:#FCF2F5;   /* 6 癌症 */
+  --mk-cat-7:#6F7377; --mk-cat-7-ink:#6F7377; --mk-cat-7-soft:#F5F5F5;   /* 7 中性／其他 */
+  --mk-cat-8:#845C4A; --mk-cat-8-ink:#845C4A; --mk-cat-8-soft:#F6F4F2;   /* 8 後備 */
+}
+/* 分類 class：加喺元素上就用 var(--c) var(--c-ink) var(--c-soft) */
+.mk-cat-1{--c:var(--mk-cat-1);--c-ink:var(--mk-cat-1-ink);--c-soft:var(--mk-cat-1-soft)}
+.mk-cat-2{--c:var(--mk-cat-2);--c-ink:var(--mk-cat-2-ink);--c-soft:var(--mk-cat-2-soft)}
+.mk-cat-3{--c:var(--mk-cat-3);--c-ink:var(--mk-cat-3-ink);--c-soft:var(--mk-cat-3-soft)}
+.mk-cat-4{--c:var(--mk-cat-4);--c-ink:var(--mk-cat-4-ink);--c-soft:var(--mk-cat-4-soft)}
+.mk-cat-5{--c:var(--mk-cat-5);--c-ink:var(--mk-cat-5-ink);--c-soft:var(--mk-cat-5-soft)}
+.mk-cat-6{--c:var(--mk-cat-6);--c-ink:var(--mk-cat-6-ink);--c-soft:var(--mk-cat-6-soft)}
+.mk-cat-7{--c:var(--mk-cat-7);--c-ink:var(--mk-cat-7-ink);--c-soft:var(--mk-cat-7-soft)}
+.mk-cat-8{--c:var(--mk-cat-8);--c-ink:var(--mk-cat-8-ink);--c-soft:var(--mk-cat-8-soft)}
+.mk-chip{white-space:nowrap;display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:999px;background:var(--c-soft);color:var(--c-ink);font-size:13px;font-weight:700}
+.mk-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--c)}
+/* 版面外框：工具可以用自己嘅 class，但數值要一樣 */
+.mk-wrap{width:100%;max-width:calc(var(--mk-max) + 2 * var(--mk-gutter));margin:0 auto;padding-left:var(--mk-gutter);padding-right:var(--mk-gutter);box-sizing:border-box}
+/* 標題旁 icon */
+.mk-logo{width:32px;height:32px;flex:none;display:block}
+.mk-ecard{display:flex;align-items:center;gap:16px 24px;flex-wrap:wrap;margin:28px 0 0;padding:20px 22px;border-radius:14px;border:1px solid var(--mk-brand-line);background:var(--mk-brand-soft);font-family:var(--mk-sans);color:var(--mk-ink);text-align:left}
+.mk-ecard-txt{flex:1;min-width:200px}
+.mk-ecard-txt b{display:block;font-size:17px;font-weight:700;margin-bottom:2px;color:var(--mk-ink)}
+.mk-ecard-txt span{color:var(--mk-muted);font-size:14.5px;line-height:1.55}
+.mk-ecard-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 22px;border-radius:999px;background:var(--mk-brand);color:#fff!important;font-weight:700;font-size:16px;text-decoration:none!important;white-space:nowrap}
+.mk-ecard-btn:hover{background:var(--mk-brand-ink)}
+.mk-ecard-qr{display:none}
+.mk-copy{margin:14px 0 0;font-size:13px;color:var(--mk-muted);font-family:var(--mk-sans)}
+.mk-print-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--mk-brand);background:var(--mk-surface);color:var(--mk-brand-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.mk-print-btn:hover{background:var(--mk-brand-soft)}
+.mk-print-head{display:none}
+/* MKPA 工具箱連結（頁尾，電子名片同版權行之間；開新分頁；列印唔印） */
+.mk-home-link{margin:16px 0 0;font-family:var(--mk-sans);font-size:14px;line-height:1.5}
+.mk-home-link a{color:inherit;font-weight:700;text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1px}
+.mk-home-link a:hover{text-decoration-thickness:2px}
+/* 列印保護提示（iPhone 主畫面 app 模式、app 內置瀏覽器唔支援列印時顯示） */
+.mk-printhelp{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:1000;width:min(440px,calc(100vw - 32px));background:#fff;color:var(--mk-ink);border:1px solid var(--mk-line);border-radius:14px;box-shadow:0 12px 32px -8px rgba(14,94,87,.35);padding:14px 16px;font-family:var(--mk-sans);font-size:14px;line-height:1.55}
+.mk-printhelp p{margin:0 0 10px}.mk-printhelp b{display:block;margin-bottom:2px;color:var(--mk-deep);font-size:15px}
+.mk-printhelp div{display:flex;gap:8px;justify-content:flex-end}
+.mk-printhelp button{font:inherit;font-weight:700;border-radius:999px;padding:7px 14px;cursor:pointer;border:1px solid var(--mk-brand);background:#fff;color:var(--mk-brand-ink)}
+.mk-printhelp .mk-printhelp-copy{background:var(--mk-brand);color:#fff}
+@media print{
+  *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .mk-no-print,.mk-print-btn,.mk-share-btn,.mk-toast,.mk-ecard-btn,.mk-home-link,.mk-printhelp{display:none!important}
+  .mk-header{position:static}
+  .mk-ecard{break-inside:avoid;padding:10px 14px;margin-top:14px}
+  .mk-ecard-qr{display:block}
+  .mk-ecard-qr svg{width:22mm;height:22mm;display:block}
+  .mk-ecard-txt span:after{content:"（掃描右方二維碼）"}
+  .mk-print-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:2px solid var(--mk-brand);padding:0 0 5px;margin:0 0 10px;font-family:var(--mk-sans);color:var(--mk-muted);font-size:9pt}
+  .mk-print-head b{color:var(--mk-deep);font-size:11pt}
+}
+/* 頁頭：統一鎖住喺頂；第一行 icon + 工具名 + 按鈕 */
+/* 頁頭：深青綠底、白字（分頁掣擺法跟 claimsreport）；第一行 icon＋工具名 → 分頁掣（名右邊）→ 右邊按鈕；平板同手機分頁掣落第二行、左右捲 */
+.mk-header{position:sticky;top:0;z-index:50;background:var(--mk-deep);color:#fff;border-bottom:0}
+.mk-bar{display:flex;align-items:center;gap:16px;min-height:60px}
+.mk-title{display:flex;align-items:center;gap:10px;min-width:0;font-family:var(--mk-sans);font-weight:900;font-size:17px;white-space:nowrap;color:var(--mk-deep);text-decoration:none}
+.mk-title span{overflow:hidden;text-overflow:ellipsis}
+/* 工具名 + 細字簡介（兩行都擠喺 56px 頁頭入面） */
+.mk-name{display:flex;flex-direction:column;justify-content:center;min-width:0;line-height:1.2}
+.mk-sub{display:block;margin-top:2px;color:inherit;font-size:12px;font-weight:500;letter-spacing:0;opacity:.78;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mk-header .mk-title,.mk-header .mk-name{color:#fff}
+.mk-header .mk-sub{color:#C9DDD8;opacity:1}
+/* 分頁掣／導覽：每粒加 .mk-tab 同 .mk-cat-N（或者自己設 --c、--c-ink）；選中用 .on／.active／aria-selected／aria-pressed／aria-current */
+.mk-tabs{--c:var(--mk-brand);--c-ink:var(--mk-brand-ink);display:flex;align-items:center;gap:4px;flex:1;min-width:0;overflow-x:auto;scrollbar-width:none}
+.mk-tabs::-webkit-scrollbar{display:none}
+.mk-tab{display:inline-flex;align-items:center;gap:6px;flex:none;padding:6px 10px;border:0;border-radius:999px;background:none;color:#D7E7E3;font-family:var(--mk-sans);font-size:14px;font-weight:500;line-height:1.4;white-space:nowrap;text-decoration:none;cursor:pointer;box-shadow:none}
+.mk-tab::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c);flex:none;box-shadow:0 0 0 2px rgba(255,255,255,.35);margin:0}
+.mk-tab:hover{background:rgba(255,255,255,.1);color:#fff;text-decoration:none}
+/* 選中：白色膠囊、字用該分類文字色，色點保留分類色 */
+.mk-tab.on,.mk-tab.active,.mk-tab[aria-selected="true"],.mk-tab[aria-pressed="true"],.mk-tab[aria-current="page"]{background:#fff;color:var(--c-ink);font-weight:700}
+.mk-tab.on::before,.mk-tab.active::before,.mk-tab[aria-selected="true"]::before,.mk-tab[aria-pressed="true"]::before,.mk-tab[aria-current="page"]::before{box-shadow:none}
+/* 觸控裝置（手機、平板）：分頁掣最少 40px 高，長者唔易撳錯 */
+@media (pointer:coarse){.mk-tab{min-height:40px;padding:8px 12px}}
+/* 平板（包括 iPad 橫向 1024px）同手機（≤1279px）：分頁掣落第二行，一行過左右捲 */
+@media (max-width:1279px){.mk-header .mk-bar,.mk-header.mk-bar{flex-wrap:wrap;height:auto;min-height:0;align-content:flex-start;row-gap:8px;column-gap:10px;padding-top:10px;padding-bottom:8px}.mk-bar>.mk-title{flex:1}.mk-header .mk-bar>.mk-tabs,.mk-header.mk-bar>.mk-tabs{order:3;flex:none;width:100%;margin:0}}
+.mk-actions{margin-left:auto;display:flex;align-items:center;gap:8px;flex:none}
+/* 分享呢個方案（同列印按鈕一樣樣式） */
+.mk-share-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 14px;border-radius:8px;border:1px solid var(--mk-brand);background:var(--mk-surface);color:var(--mk-brand-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer;white-space:nowrap}
+.mk-share-btn:hover{background:var(--mk-brand-soft)}
+.mk-toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:999;background:var(--mk-ink);color:#fff;font:600 14px/1.4 var(--mk-sans);padding:10px 16px;border-radius:10px;box-shadow:0 6px 20px rgba(0,0,0,.18);max-width:calc(100vw - 32px)}
+/* 頁頭入面嘅掣：透明底、白字白框 */
+.mk-header .mk-share-btn,.mk-header .mk-print-btn{background:transparent;color:#fff;border-color:rgba(255,255,255,.55)}
+.mk-header .mk-share-btn:hover,.mk-header .mk-print-btn:hover{background:rgba(255,255,255,.12)}
+.mk-share-btn>.mk-long{margin-left:-6px} /* 抵銷 gap，令「分享呢個方案」連埋 */
+.mk-print-btn>.mk-long{margin-left:-2px} /* 「列印 / 存 PDF」保留一個空格 */
+/* 手機：按鈕字縮短（「分享」「列印」） */
+@media (max-width:480px){.mk-long{display:none}.mk-print-btn,.mk-share-btn{padding:0 10px}}
+/* ===== MKPA 統一標準 完 ===== */
+
+/* ===== 綜合保單檢視 ===== */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--mk-bg);color:var(--mk-ink);font-family:var(--mk-sans);font-size:15px;line-height:1.6}
+.num{font-family:var(--mk-num);font-variant-numeric:tabular-nums}
+.band{height:4px;background:var(--mk-brand)}
+main{padding:20px 0 8px}
+.view[hidden]{display:none}
+h1,h2,h3{color:var(--mk-deep);line-height:1.3;margin:0}
+h2{font-size:20px;font-weight:900}
+h3{font-size:16px;font-weight:700}
+.muted{color:var(--mk-muted)}
+.small{font-size:13px}
+.card{background:var(--mk-surface);border:1px solid var(--mk-line);border-radius:14px;padding:18px 20px;margin:0 0 16px}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.step{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--mk-brand-ink);color:#fff;font:700 14px var(--mk-num);margin-right:8px;flex:none}
+.card-head h2{display:flex;align-items:center;font-size:18px}
+.intro{display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap}
+.intro p{margin:4px 0 0;max-width:760px}
+.privacy{margin:10px 0 0;padding:8px 12px;border-left:4px solid var(--mk-brand);background:var(--mk-brand-soft);border-radius:0 8px 8px 0;font-size:14px}
+/* 表單 */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px 16px}
+label.f{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:500;color:var(--mk-ink);min-width:0}
+label.f small{font-weight:400;color:var(--mk-muted);font-size:12.5px;line-height:1.4}
+input[type=text],input[type=number],input[type=search],select,textarea{font:inherit;font-size:16px;color:var(--mk-ink);background:#fff;border:1px solid var(--mk-line);border-radius:8px;padding:8px 10px;min-height:42px;width:100%;box-shadow:none;outline:none;min-width:0}
+input:focus,select:focus,textarea:focus{border-color:var(--mk-brand)}
+textarea{min-height:120px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.check{display:flex;align-items:center;gap:8px;font-size:15px;min-height:42px}
+.check input{width:20px;height:20px;accent-color:var(--mk-brand)}
+details.more{margin-top:14px;border-top:1px dashed var(--mk-line);padding-top:10px}
+details.more summary{cursor:pointer;font-weight:700;color:var(--mk-brand-ink);min-height:36px;display:flex;align-items:center}
+/* 按鈕 */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;padding:0 16px;border-radius:999px;border:1px solid var(--mk-brand);background:#fff;color:var(--mk-brand-ink);font:inherit;font-size:15px;font-weight:700;cursor:pointer;white-space:nowrap;text-decoration:none}
+.btn:hover{background:var(--mk-brand-soft)}
+.btn.primary{background:var(--mk-brand);color:#fff}
+.btn.primary:hover{background:var(--mk-brand-ink)}
+.btn.ghost{border-color:var(--mk-line);color:var(--mk-muted)}
+.btn.danger{border-color:#F0C4C4;color:var(--mk-danger)}
+.btn.danger:hover{background:var(--mk-danger-soft)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.upload{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:22px 16px;border:2px dashed var(--mk-brand-line);border-radius:14px;background:#FAFDFB;text-align:center;cursor:pointer}
+.upload.drag{background:var(--mk-brand-soft);border-color:var(--mk-brand)}
+.upload b{color:var(--mk-brand-ink);font-size:16px}
+.upload input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.status{margin:10px 0 0;font-size:14px}
+.status:empty{display:none}
+/* 保單卡 */
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:14px}
+.pcard{position:relative;background:#fff;border:1px solid var(--mk-line);border-radius:12px;padding:14px 14px 12px;border-top:4px solid var(--c,var(--mk-line))}
+.pcard h3{font-size:16px;margin:4px 0 2px;word-break:break-word}
+.pcard .co{font-size:13px;color:var(--mk-muted)}
+.pcard dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0;font-size:14px}
+.pcard dt{color:var(--mk-muted)}
+.pcard dd{margin:0;text-align:right}
+.pcard .btns{justify-content:flex-end}
+.flag{display:inline-block;padding:1px 8px;border-radius:999px;background:var(--mk-warn-soft);color:var(--mk-warn);font-size:12px;font-weight:700}
+.empty{padding:22px;text-align:center;color:var(--mk-muted);border:1px dashed var(--mk-line);border-radius:12px;margin-top:14px}
+.next{display:flex;justify-content:flex-end;margin:4px 0 16px}
+/* 對話框 */
+dialog{border:0;border-radius:16px;padding:0;width:min(860px,calc(100vw - 24px));max-height:calc(100vh - 24px);box-shadow:0 20px 50px -10px rgba(14,94,87,.35);color:var(--mk-ink)}
+dialog::backdrop{background:rgba(29,43,42,.45)}
+.dlg-head{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:14px 18px;background:#fff;border-bottom:1px solid var(--mk-line)}
+.dlg-body{padding:16px 18px}
+.dlg-foot{position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:12px 18px;background:#fff;border-top:1px solid var(--mk-line)}
+.items{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.item{display:grid;grid-template-columns:150px 1fr 150px 150px 40px;gap:8px;align-items:end;padding:10px;border:1px solid var(--mk-line);border-radius:10px;background:var(--mk-bg)}
+.item .x{min-height:42px;width:40px;padding:0;border-radius:8px}
+@media (max-width:760px){.item{grid-template-columns:1fr 1fr}.item .wide{grid-column:1/-1}.item .x{grid-column:2;justify-self:end}}
+.rawtxt{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12.5px;background:var(--mk-bg);border:1px solid var(--mk-line);border-radius:8px;padding:10px;margin:8px 0 0}
+.adj{display:grid;grid-template-columns:200px 180px 1fr;gap:8px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--mk-line)}
+.adj:last-child{border-bottom:0}
+@media (max-width:760px){.adj{grid-template-columns:1fr 1fr}.adj .wide{grid-column:1/-1}}
+/* 客戶列表 */
+.syncline{display:block;font-size:13px;color:var(--mk-muted)}
+.syncline.ok{color:var(--mk-brand-ink)}.syncline.warn{color:var(--mk-warn)}.syncline.err{color:var(--mk-danger)}
+.clist{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;margin-top:12px}
+.ccard{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:#fff;border:1px solid var(--mk-line);border-radius:12px;padding:12px 14px;cursor:pointer;min-height:44px}
+.ccard:hover{border-color:var(--mk-brand);background:#FBFEFC}
+.ccard b{display:block;font-size:17px;color:var(--mk-deep)}
+.ccard span{display:block;font-size:13.5px;color:var(--mk-muted)}
+.ccard .when{font-size:12.5px}
+.cbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px}
+.cbar-name{flex:1;min-width:160px}
+.cbar-name b{font-size:20px;color:var(--mk-deep);font-weight:900}
+/* 報告 */
+.report{background:#fff;border:1px solid var(--mk-line);border-radius:14px;padding:22px 24px}
+.r-head{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;flex-wrap:wrap;border-bottom:2px solid var(--mk-brand);padding-bottom:10px;margin-bottom:14px}
+.r-head h1{font-size:24px;font-weight:900}
+.r-head p{margin:2px 0 0;color:var(--mk-muted);font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.stat{background:var(--mk-bg);border-radius:10px;padding:10px 12px}
+.stat span{display:block;font-size:13px;color:var(--mk-muted)}
+.stat b{font:700 22px/1.2 var(--mk-num);color:var(--mk-deep)}
+@media (max-width:760px){.stats{grid-template-columns:1fr 1fr}}
+.r-sec{margin:0 0 20px}
+.r-sec h2{margin:0 0 8px;font-size:18px}
+.r-sec h2 .n{font:700 14px var(--mk-num);color:#fff;background:var(--mk-deep);border-radius:6px;padding:1px 7px;margin-right:8px;vertical-align:2px}
+table.rt{width:100%;border-collapse:collapse;font-size:13.5px;line-height:1.45}
+table.rt th{background:var(--mk-deep);color:#fff;font-weight:700;text-align:left;padding:7px 8px;vertical-align:bottom;font-size:13px}
+table.rt td{padding:7px 8px;border-bottom:1px solid var(--mk-line);vertical-align:top}
+table.rt tr{break-inside:avoid}
+table.rt tbody tr:nth-child(even) td{background:#FAFBFB}
+td.catcell{border-left:4px solid var(--c)}
+.pname b{display:block;color:var(--mk-ink)}
+.pname span{color:var(--mk-muted);font-size:12.5px}
+.cov{margin:0;padding:0;list-style:none}
+.cov li{margin:0 0 3px}
+.cov li .mk-dot{margin-right:5px;vertical-align:1px}
+.na{color:#8C9897;font-size:12.5px}
+.rate{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
+.rt-none{background:var(--mk-danger);color:#fff}
+.rt-low{background:var(--mk-danger-soft);color:var(--mk-danger);box-shadow:inset 0 0 0 1px #F3BDBD}
+.rt-mid{background:var(--mk-warn-soft);color:var(--mk-warn);box-shadow:inset 0 0 0 1px #EED69A}
+.rt-ok{background:var(--mk-brand-soft);color:var(--mk-brand-ink);box-shadow:inset 0 0 0 1px var(--mk-brand-line)}
+.rt-na{background:var(--mk-cat-7-soft);color:var(--mk-cat-7-ink);box-shadow:inset 0 0 0 1px #DDDEDF}
+.legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 8px;font-size:13px;color:var(--mk-muted)}
+.rowname{font-weight:700;display:flex;align-items:center;gap:6px}
+.notes{font-size:13px;color:var(--mk-muted);margin:0;padding-left:18px}
+.notes li{margin:2px 0}
+.shared-note{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:var(--mk-warn-soft);color:var(--mk-warn);font-size:14px}
+/* 手機：表格變卡片 */
+@media screen and (max-width:900px){
+  table.rt thead{display:none}
+  table.rt,table.rt tbody,table.rt tr,table.rt td{display:block;width:100%}
+  table.rt tr{border:1px solid var(--mk-line);border-radius:10px;margin:0 0 10px;overflow:hidden;background:#fff}
+  table.rt tbody tr:nth-child(even) td{background:#fff}
+  table.rt td{display:grid;grid-template-columns:110px 1fr;gap:8px;border-bottom:1px solid #F0F3F2}
+  table.rt td:last-child{border-bottom:0}
+  table.rt td::before{content:attr(data-l);color:var(--mk-muted);font-size:12.5px;font-weight:500}
+  table.rt td.catcell{border-left:0;border-top:4px solid var(--c);background:var(--c-soft)!important}
+  table.rt td.catcell::before{display:none}
+  table.rt td.catcell{grid-template-columns:1fr}
+  .report{padding:16px 14px}
+}
+.disc{font-size:12.5px;color:var(--mk-muted);margin:6px 0 0}
+.mk-footer{padding:8px 0 32px;font-size:13.5px;color:var(--mk-muted)}
+.mk-footer .fdisc{margin:18px 0 0;line-height:1.6}
+@media print{
+  @page{size:A4 landscape;margin:9mm 10mm}
+  html,body{background:#fff;font-size:9.5pt}
+  .mk-header,.band,#viewInput,#viewClients,.mk-no-print,dialog{display:none!important}
+  #viewReport{display:block!important}
+  main{padding:0}
+  .mk-wrap{max-width:none;padding:0}
+  .report{border:0;padding:0;border-radius:0}
+  .r-head{padding-bottom:6px;margin-bottom:8px}
+  .r-head h1{font-size:15pt}
+  .r-head p{font-size:9pt}
+  .stats{grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+  .stat{padding:5px 8px}.stat b{font-size:13pt}.stat span{font-size:8pt}
+  .r-sec{margin-bottom:10px}
+  .r-sec h2{font-size:12pt;margin-bottom:5px}
+  #secGap.pbreak{break-before:page}
+  table.rt{font-size:8.6pt;line-height:1.35}
+  table.rt th{font-size:8.4pt;padding:4px 5px}
+  table.rt td{padding:4px 5px}
+  table.rt thead{display:table-header-group}
+  .rate{font-size:8.4pt;padding:1px 7px}
+  .na,.pname span{font-size:8pt}
+  .legend{font-size:8pt;margin-bottom:4px}
+  .notes,.disc{font-size:8pt}
+  .mk-footer{padding:0;font-size:8pt}
+  .mk-footer .fdisc{margin-top:8px}
+  .mk-ecard{padding:6px 10px;margin-top:8px}
+  .mk-ecard-txt b{font-size:10pt}.mk-ecard-txt span{font-size:8.5pt}
+  .mk-ecard-qr svg{width:18mm;height:18mm}
+  .mk-copy{margin-top:6px;font-size:8pt}
+  .shared-note{display:none}
+}
+</style>
+</head>
+<body>
+<div class="mk-print-head"><b>MKPA · 綜合保單檢視</b><span>列印日期：<span class="mk-print-date"></span></span></div>
+
+<header class="mk-header">
+  <div class="mk-wrap mk-bar">
+    <a class="mk-title" href="./"><img class="mk-logo" src="favicon.svg" alt="" width="34" height="34"><span class="mk-name">綜合保單檢視<small class="mk-sub">整合多份保單，看清保障缺口</small></span></a>
+    <nav class="mk-tabs" aria-label="分頁" role="tablist">
+      <button type="button" class="mk-tab" role="tab" data-view="clients" aria-selected="true">客戶</button>
+      <button type="button" class="mk-tab" role="tab" data-view="input" aria-selected="false">輸入資料</button>
+      <button type="button" class="mk-tab" role="tab" data-view="report" aria-selected="false">檢視報告</button>
+    </nav>
+    <div class="mk-actions">
+      <button type="button" class="mk-share-btn" onclick="shareScheme()">分享<span class="mk-long">呢個方案</span></button>
+      <button type="button" class="mk-print-btn" onclick="printReport()">列印<span class="mk-long"> / 存 PDF</span></button>
+    </div>
+  </div>
+</header>
+<div class="band"></div>
+
+<main class="mk-wrap">
+  <!-- ========== 客戶 ========== -->
+  <section id="viewClients" class="view">
+    <div class="card">
+      <div class="card-head">
+        <div><h2>客戶</h2><p class="small muted" style="margin:2px 0 0">將不同公司、不同計劃的保單整合成一份報告。揀客戶 → 更新資料或保單 → 出檢視報告。</p></div>
+        <div class="btns"><button type="button" class="btn primary" onclick="newClient()">＋ 新增客戶</button><button type="button" class="btn ghost" onclick="openSettings()">Google Sheet 設定</button></div>
+      </div>
+      <div class="syncline" id="connLine"></div>
+      <input type="search" id="q" placeholder="搜尋客戶稱呼或保險公司" aria-label="搜尋客戶" style="margin-top:12px">
+      <div id="clist"></div>
+    </div>
+  </section>
+
+  <!-- ========== 輸入資料 ========== -->
+  <section id="viewInput" class="view" hidden>
+    <div class="card" id="noClient" hidden>
+      <h2>未揀客戶</h2>
+      <p class="muted">請先喺「客戶」揀一位客戶，或者新增客戶。</p>
+      <div class="btns"><button type="button" class="btn primary" onclick="newClient()">＋ 新增客戶</button><button type="button" class="btn" onclick="showView('clients',true)">去客戶列表</button></div>
+    </div>
+    <div id="clientWork">
+    <div class="cbar">
+      <button type="button" class="btn ghost sm" onclick="showView('clients',true)">← 客戶列表</button>
+      <div class="cbar-name"><b id="cbName"></b><span class="syncline" id="syncLine"></span></div>
+      <button type="button" class="btn danger sm" onclick="deleteClient()">刪除此客戶</button>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2><span class="step">1</span>客戶資料</h2><span class="small muted">年收入用嚟計參考目標；唔知可以留空</span></div>
+      <div class="grid" id="clientForm">
+        <label class="f">稱呼<input type="text" data-c="name" placeholder="例如：陳先生" autocomplete="off"><small>只顯示喺列印版，唔會放入分享連結</small></label>
+        <label class="f">年齡<input type="number" data-c="age" inputmode="numeric" min="0" max="120"></label>
+        <label class="f">年收入（港元）<input type="number" data-c="income" inputmode="numeric" min="0" placeholder="例如 480000"></label>
+        <label class="f">每月開支（港元）<input type="number" data-c="expense" inputmode="numeric" min="0"><small>用嚟計應急儲備</small></label>
+        <label class="f">未償還貸款（港元）<input type="number" data-c="debt" inputmode="numeric" min="0"><small>例如按揭；會加入人壽目標</small></label>
+        <label class="f">子女數目<input type="number" data-c="kids" inputmode="numeric" min="0" max="20"></label>
+        <label class="f">平安紙（遺囑）<select data-c="will"><option value="">不清楚</option><option value="yes">已訂立</option><option value="no">未訂立</option></select></label>
+        <label class="f">經常外遊<select data-c="travel"><option value="">不適用／不清楚</option><option value="yes">是</option><option value="no">否</option></select></label>
+      </div>
+      <details class="more">
+        <summary>其他資產及目標（選填，用於儲蓄、應急、子女教育等項目）</summary>
+        <div class="grid" style="margin-top:8px">
+          <label class="f">強積金及退休資產（港元）<input type="number" data-c="mpf" inputmode="numeric" min="0"><small>包括強積金、TVC、延期年金等</small></label>
+          <label class="f">退休目標金額（港元）<input type="number" data-c="retireTarget" inputmode="numeric" min="0"></label>
+          <label class="f">流動資金（港元）<input type="number" data-c="liquid" inputmode="numeric" min="0"><small>現金、定期存款</small></label>
+          <label class="f">投資資產（港元）<input type="number" data-c="invest" inputmode="numeric" min="0"><small>股票、基金等（唔包投資相連保單）</small></label>
+          <label class="f">子女教育目標（港元）<input type="number" data-c="eduTarget" inputmode="numeric" min="0"></label>
+        </div>
+      </details>
+      <details class="more">
+        <summary>參考目標設定（預設為常用經驗法則，可以改）</summary>
+        <div class="grid" style="margin-top:8px" id="targetForm">
+          <label class="f">人壽：年收入倍數<input type="number" data-t="lifeX" step="0.5" min="0"><small>參考 8–10 倍，再加未償還貸款</small></label>
+          <label class="f">危疾：年收入倍數<input type="number" data-t="ciX" step="0.5" min="0"><small>參考 3–5 倍</small></label>
+          <label class="f">危疾：治療費預算（港元）<input type="number" data-t="ciExtra" min="0"></label>
+          <label class="f">意外：年收入倍數<input type="number" data-t="accX" step="0.5" min="0"></label>
+          <label class="f">傷殘入息：月入百分比<input type="number" data-t="diPct" min="0" max="100"><small>參考 60–70%</small></label>
+          <label class="f">醫療：每年限額目標（港元）<input type="number" data-t="medLimit" min="0"></label>
+          <label class="f">應急儲備：月數<input type="number" data-t="emerMonths" min="0"><small>參考 6 個月開支</small></label>
+        </div>
+        <p class="small muted" style="margin:10px 0 0">評級計法：沒有保障＝0；非常低＝未到目標一半；中等＝一半至未到目標；相對安全＝達到目標。外幣以 1 美元＝7.8 港元折算。</p>
+      </details>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2><span class="step">2</span>保單</h2><span class="small muted" id="pcount"></span></div>
+      <label class="upload" id="drop">
+        <input type="file" id="pdfInput" accept="application/pdf,.pdf" multiple aria-label="上傳保單 PDF">
+        <b>上傳保單 PDF（可以一次揀幾份）</b>
+        <span class="small muted">自動讀出公司、計劃名、保額、保費等，讀到嘅都要核對；掃描版 PDF 讀唔到字，要手動輸入</span>
+      </label>
+      <p class="status" id="pdfStatus" role="status"></p>
+      <div class="btns" style="margin-top:12px">
+        <button type="button" class="btn" onclick="editPolicy()">＋ 手動新增保單</button>
+        <button type="button" class="btn ghost" onclick="openImport()">匯入資料</button>
+        <button type="button" class="btn ghost" onclick="exportData()">匯出檔案</button>
+      </div>
+      <div id="plist"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-head"><h2><span class="step">3</span>缺口分析調整（選填）</h2><span class="small muted">自動評級唔啱，可以逐項改評級或者寫建議</span></div>
+      <details class="more" style="border:0;margin:0;padding:0">
+        <summary>展開逐項調整</summary>
+        <div id="adjList" style="margin-top:8px"></div>
+      </details>
+    </div>
+
+    <div class="next"><button type="button" class="btn primary" onclick="showView('report',true)">看檢視報告 →</button></div>
+    </div>
+  </section>
+
+  <!-- ========== 檢視報告 ========== -->
+  <section id="viewReport" class="view" hidden>
+    <div id="sharedNote"></div>
+    <div class="report" id="report"></div>
+  </section>
+
+  <footer class="mk-footer">
+    <p class="fdisc">本檢視只根據客戶提供的保單文件及資料整理，僅供參考，不構成任何產品建議或投保建議。保障內容、條款及不保事項，以保險公司的正式文件為準。參考目標是常用的經驗法則，實際需要因人而異。</p>
+    <div class="mk-ecard">
+      <div class="mk-ecard-txt"><b>想進一步了解或有疑問？</b><span>歡迎查看我的電子名片，可直接 WhatsApp、加 IG 或儲存聯絡資料。</span></div>
+      <a class="mk-ecard-btn" href="https://api.portfoplus.com/api/v1/adviser/5e41564ab3b1bc00153394db?m=link&amp;r=adviser" target="_blank" rel="noopener">查看電子名片 <span aria-hidden="true">→</span></a>
+      <div class="mk-ecard-qr"><svg viewBox="0 0 41 41" width="90" height="90" shape-rendering="crispEdges" aria-label="電子名片二維碼"><rect width="41" height="41" fill="#fff"/><path d="M2,2h1v1h-1zM3,2h1v1h-1zM4,2h1v1h-1zM5,2h1v1h-1zM6,2h1v1h-1zM7,2h1v1h-1zM8,2h1v1h-1zM11,2h1v1h-1zM16,2h1v1h-1zM19,2h1v1h-1zM20,2h1v1h-1zM21,2h1v1h-1zM22,2h1v1h-1zM25,2h1v1h-1zM28,2h1v1h-1zM32,2h1v1h-1zM33,2h1v1h-1zM34,2h1v1h-1zM35,2h1v1h-1zM36,2h1v1h-1zM37,2h1v1h-1zM38,2h1v1h-1zM2,3h1v1h-1zM8,3h1v1h-1zM11,3h1v1h-1zM15,3h1v1h-1zM16,3h1v1h-1zM18,3h1v1h-1zM19,3h1v1h-1zM22,3h1v1h-1zM24,3h1v1h-1zM28,3h1v1h-1zM29,3h1v1h-1zM32,3h1v1h-1zM38,3h1v1h-1zM2,4h1v1h-1zM4,4h1v1h-1zM5,4h1v1h-1zM6,4h1v1h-1zM8,4h1v1h-1zM10,4h1v1h-1zM14,4h1v1h-1zM22,4h1v1h-1zM23,4h1v1h-1zM24,4h1v1h-1zM25,4h1v1h-1zM29,4h1v1h-1zM32,4h1v1h-1zM34,4h1v1h-1zM35,4h1v1h-1zM36,4h1v1h-1zM38,4h1v1h-1zM2,5h1v1h-1zM4,5h1v1h-1zM5,5h1v1h-1zM6,5h1v1h-1zM8,5h1v1h-1zM10,5h1v1h-1zM11,5h1v1h-1zM14,5h1v1h-1zM18,5h1v1h-1zM19,5h1v1h-1zM21,5h1v1h-1zM24,5h1v1h-1zM25,5h1v1h-1zM26,5h1v1h-1zM27,5h1v1h-1zM28,5h1v1h-1zM29,5h1v1h-1zM30,5h1v1h-1zM32,5h1v1h-1zM34,5h1v1h-1zM35,5h1v1h-1zM36,5h1v1h-1zM38,5h1v1h-1zM2,6h1v1h-1zM4,6h1v1h-1zM5,6h1v1h-1zM6,6h1v1h-1zM8,6h1v1h-1zM10,6h1v1h-1zM11,6h1v1h-1zM16,6h1v1h-1zM17,6h1v1h-1zM20,6h1v1h-1zM21,6h1v1h-1zM25,6h1v1h-1zM30,6h1v1h-1zM32,6h1v1h-1zM34,6h1v1h-1zM35,6h1v1h-1zM36,6h1v1h-1zM38,6h1v1h-1zM2,7h1v1h-1zM8,7h1v1h-1zM10,7h1v1h-1zM12,7h1v1h-1zM14,7h1v1h-1zM20,7h1v1h-1zM22,7h1v1h-1zM23,7h1v1h-1zM24,7h1v1h-1zM29,7h1v1h-1zM32,7h1v1h-1zM38,7h1v1h-1zM2,8h1v1h-1zM3,8h1v1h-1zM4,8h1v1h-1zM5,8h1v1h-1zM6,8h1v1h-1zM7,8h1v1h-1zM8,8h1v1h-1zM10,8h1v1h-1zM12,8h1v1h-1zM14,8h1v1h-1zM16,8h1v1h-1zM18,8h1v1h-1zM20,8h1v1h-1zM22,8h1v1h-1zM24,8h1v1h-1zM26,8h1v1h-1zM28,8h1v1h-1zM30,8h1v1h-1zM32,8h1v1h-1zM33,8h1v1h-1zM34,8h1v1h-1zM35,8h1v1h-1zM36,8h1v1h-1zM37,8h1v1h-1zM38,8h1v1h-1zM10,9h1v1h-1zM11,9h1v1h-1zM12,9h1v1h-1zM13,9h1v1h-1zM15,9h1v1h-1zM16,9h1v1h-1zM17,9h1v1h-1zM23,9h1v1h-1zM24,9h1v1h-1zM25,9h1v1h-1zM26,9h1v1h-1zM28,9h1v1h-1zM2,10h1v1h-1zM4,10h1v1h-1zM5,10h1v1h-1zM6,10h1v1h-1zM7,10h1v1h-1zM8,10h1v1h-1zM15,10h1v1h-1zM16,10h1v1h-1zM17,10h1v1h-1zM19,10h1v1h-1zM22,10h1v1h-1zM27,10h1v1h-1zM29,10h1v1h-1zM30,10h1v1h-1zM32,10h1v1h-1zM33,10h1v1h-1zM34,10h1v1h-1zM35,10h1v1h-1zM36,10h1v1h-1zM2,11h1v1h-1zM3,11h1v1h-1zM4,11h1v1h-1zM7,11h1v1h-1zM9,11h1v1h-1zM11,11h1v1h-1zM13,11h1v1h-1zM16,11h1v1h-1zM17,11h1v1h-1zM18,11h1v1h-1zM20,11h1v1h-1zM21,11h1v1h-1zM24,11h1v1h-1zM25,11h1v1h-1zM26,11h1v1h-1zM28,11h1v1h-1zM31,11h1v1h-1zM37,11h1v1h-1zM3,12h1v1h-1zM4,12h1v1h-1zM5,12h1v1h-1zM8,12h1v1h-1zM11,12h1v1h-1zM15,12h1v1h-1zM16,12h1v1h-1zM20,12h1v1h-1zM23,12h1v1h-1zM24,12h1v1h-1zM26,12h1v1h-1zM27,12h1v1h-1zM28,12h1v1h-1zM29,12h1v1h-1zM32,12h1v1h-1zM34,12h1v1h-1zM35,12h1v1h-1zM37,12h1v1h-1zM38,12h1v1h-1zM2,13h1v1h-1zM4,13h1v1h-1zM5,13h1v1h-1zM7,13h1v1h-1zM11,13h1v1h-1zM14,13h1v1h-1zM16,13h1v1h-1zM18,13h1v1h-1zM21,13h1v1h-1zM23,13h1v1h-1zM24,13h1v1h-1zM25,13h1v1h-1zM26,13h1v1h-1zM29,13h1v1h-1zM31,13h1v1h-1zM32,13h1v1h-1zM35,13h1v1h-1zM38,13h1v1h-1zM4,14h1v1h-1zM5,14h1v1h-1zM8,14h1v1h-1zM11,14h1v1h-1zM13,14h1v1h-1zM14,14h1v1h-1zM15,14h1v1h-1zM19,14h1v1h-1zM22,14h1v1h-1zM26,14h1v1h-1zM27,14h1v1h-1zM28,14h1v1h-1zM29,14h1v1h-1zM30,14h1v1h-1zM31,14h1v1h-1zM32,14h1v1h-1zM34,14h1v1h-1zM36,14h1v1h-1zM37,14h1v1h-1zM38,14h1v1h-1zM3,15h1v1h-1zM5,15h1v1h-1zM6,15h1v1h-1zM7,15h1v1h-1zM9,15h1v1h-1zM10,15h1v1h-1zM13,15h1v1h-1zM14,15h1v1h-1zM15,15h1v1h-1zM20,15h1v1h-1zM21,15h1v1h-1zM25,15h1v1h-1zM30,15h1v1h-1zM31,15h1v1h-1zM33,15h1v1h-1zM37,15h1v1h-1zM2,16h1v1h-1zM3,16h1v1h-1zM6,16h1v1h-1zM8,16h1v1h-1zM10,16h1v1h-1zM15,16h1v1h-1zM17,16h1v1h-1zM23,16h1v1h-1zM24,16h1v1h-1zM26,16h1v1h-1zM28,16h1v1h-1zM29,16h1v1h-1zM30,16h1v1h-1zM32,16h1v1h-1zM33,16h1v1h-1zM34,16h1v1h-1zM35,16h1v1h-1zM38,16h1v1h-1zM2,17h1v1h-1zM5,17h1v1h-1zM6,17h1v1h-1zM7,17h1v1h-1zM10,17h1v1h-1zM12,17h1v1h-1zM13,17h1v1h-1zM14,17h1v1h-1zM16,17h1v1h-1zM20,17h1v1h-1zM21,17h1v1h-1zM22,17h1v1h-1zM23,17h1v1h-1zM24,17h1v1h-1zM25,17h1v1h-1zM28,17h1v1h-1zM30,17h1v1h-1zM31,17h1v1h-1zM33,17h1v1h-1zM34,17h1v1h-1zM37,17h1v1h-1zM38,17h1v1h-1zM5,18h1v1h-1zM6,18h1v1h-1zM7,18h1v1h-1zM8,18h1v1h-1zM9,18h1v1h-1zM10,18h1v1h-1zM12,18h1v1h-1zM14,18h1v1h-1zM16,18h1v1h-1zM17,18h1v1h-1zM19,18h1v1h-1zM22,18h1v1h-1zM24,18h1v1h-1zM25,18h1v1h-1zM26,18h1v1h-1zM27,18h1v1h-1zM30,18h1v1h-1zM31,18h1v1h-1zM32,18h1v1h-1zM34,18h1v1h-1zM36,18h1v1h-1zM37,18h1v1h-1zM38,18h1v1h-1zM2,19h1v1h-1zM3,19h1v1h-1zM5,19h1v1h-1zM9,19h1v1h-1zM13,19h1v1h-1zM14,19h1v1h-1zM16,19h1v1h-1zM17,19h1v1h-1zM21,19h1v1h-1zM22,19h1v1h-1zM25,19h1v1h-1zM27,19h1v1h-1zM28,19h1v1h-1zM33,19h1v1h-1zM35,19h1v1h-1zM37,19h1v1h-1zM3,20h1v1h-1zM4,20h1v1h-1zM5,20h1v1h-1zM6,20h1v1h-1zM8,20h1v1h-1zM10,20h1v1h-1zM11,20h1v1h-1zM12,20h1v1h-1zM13,20h1v1h-1zM14,20h1v1h-1zM15,20h1v1h-1zM17,20h1v1h-1zM24,20h1v1h-1zM26,20h1v1h-1zM27,20h1v1h-1zM28,20h1v1h-1zM29,20h1v1h-1zM30,20h1v1h-1zM32,20h1v1h-1zM33,20h1v1h-1zM37,20h1v1h-1zM38,20h1v1h-1zM4,21h1v1h-1zM6,21h1v1h-1zM7,21h1v1h-1zM15,21h1v1h-1zM20,21h1v1h-1zM21,21h1v1h-1zM22,21h1v1h-1zM23,21h1v1h-1zM24,21h1v1h-1zM28,21h1v1h-1zM32,21h1v1h-1zM35,21h1v1h-1zM38,21h1v1h-1zM2,22h1v1h-1zM3,22h1v1h-1zM4,22h1v1h-1zM5,22h1v1h-1zM6,22h1v1h-1zM8,22h1v1h-1zM11,22h1v1h-1zM12,22h1v1h-1zM14,22h1v1h-1zM16,22h1v1h-1zM17,22h1v1h-1zM18,22h1v1h-1zM19,22h1v1h-1zM22,22h1v1h-1zM24,22h1v1h-1zM26,22h1v1h-1zM27,22h1v1h-1zM28,22h1v1h-1zM29,22h1v1h-1zM31,22h1v1h-1zM32,22h1v1h-1zM34,22h1v1h-1zM36,22h1v1h-1zM3,23h1v1h-1zM4,23h1v1h-1zM9,23h1v1h-1zM10,23h1v1h-1zM11,23h1v1h-1zM12,23h1v1h-1zM16,23h1v1h-1zM18,23h1v1h-1zM21,23h1v1h-1zM22,23h1v1h-1zM25,23h1v1h-1zM26,23h1v1h-1zM28,23h1v1h-1zM30,23h1v1h-1zM35,23h1v1h-1zM3,24h1v1h-1zM5,24h1v1h-1zM8,24h1v1h-1zM10,24h1v1h-1zM11,24h1v1h-1zM13,24h1v1h-1zM14,24h1v1h-1zM15,24h1v1h-1zM16,24h1v1h-1zM17,24h1v1h-1zM18,24h1v1h-1zM19,24h1v1h-1zM22,24h1v1h-1zM23,24h1v1h-1zM24,24h1v1h-1zM27,24h1v1h-1zM29,24h1v1h-1zM32,24h1v1h-1zM33,24h1v1h-1zM34,24h1v1h-1zM35,24h1v1h-1zM37,24h1v1h-1zM38,24h1v1h-1zM3,25h1v1h-1zM5,25h1v1h-1zM7,25h1v1h-1zM9,25h1v1h-1zM12,25h1v1h-1zM14,25h1v1h-1zM17,25h1v1h-1zM18,25h1v1h-1zM20,25h1v1h-1zM21,25h1v1h-1zM22,25h1v1h-1zM23,25h1v1h-1zM25,25h1v1h-1zM26,25h1v1h-1zM28,25h1v1h-1zM29,25h1v1h-1zM33,25h1v1h-1zM34,25h1v1h-1zM37,25h1v1h-1zM38,25h1v1h-1zM3,26h1v1h-1zM8,26h1v1h-1zM9,26h1v1h-1zM12,26h1v1h-1zM14,26h1v1h-1zM16,26h1v1h-1zM17,26h1v1h-1zM18,26h1v1h-1zM19,26h1v1h-1zM21,26h1v1h-1zM24,26h1v1h-1zM26,26h1v1h-1zM27,26h1v1h-1zM29,26h1v1h-1zM32,26h1v1h-1zM34,26h1v1h-1zM36,26h1v1h-1zM37,26h1v1h-1zM38,26h1v1h-1zM2,27h1v1h-1zM3,27h1v1h-1zM6,27h1v1h-1zM7,27h1v1h-1zM10,27h1v1h-1zM11,27h1v1h-1zM13,27h1v1h-1zM18,27h1v1h-1zM20,27h1v1h-1zM21,27h1v1h-1zM23,27h1v1h-1zM25,27h1v1h-1zM28,27h1v1h-1zM30,27h1v1h-1zM31,27h1v1h-1zM33,27h1v1h-1zM2,28h1v1h-1zM4,28h1v1h-1zM6,28h1v1h-1zM8,28h1v1h-1zM12,28h1v1h-1zM14,28h1v1h-1zM15,28h1v1h-1zM17,28h1v1h-1zM18,28h1v1h-1zM19,28h1v1h-1zM22,28h1v1h-1zM23,28h1v1h-1zM26,28h1v1h-1zM29,28h1v1h-1zM37,28h1v1h-1zM38,28h1v1h-1zM2,29h1v1h-1zM7,29h1v1h-1zM9,29h1v1h-1zM12,29h1v1h-1zM14,29h1v1h-1zM15,29h1v1h-1zM16,29h1v1h-1zM17,29h1v1h-1zM18,29h1v1h-1zM20,29h1v1h-1zM21,29h1v1h-1zM23,29h1v1h-1zM24,29h1v1h-1zM31,29h1v1h-1zM32,29h1v1h-1zM33,29h1v1h-1zM35,29h1v1h-1zM37,29h1v1h-1zM2,30h1v1h-1zM4,30h1v1h-1zM5,30h1v1h-1zM6,30h1v1h-1zM7,30h1v1h-1zM8,30h1v1h-1zM9,30h1v1h-1zM13,30h1v1h-1zM14,30h1v1h-1zM15,30h1v1h-1zM16,30h1v1h-1zM17,30h1v1h-1zM19,30h1v1h-1zM21,30h1v1h-1zM24,30h1v1h-1zM27,30h1v1h-1zM28,30h1v1h-1zM29,30h1v1h-1zM30,30h1v1h-1zM31,30h1v1h-1zM32,30h1v1h-1zM33,30h1v1h-1zM34,30h1v1h-1zM36,30h1v1h-1zM38,30h1v1h-1zM10,31h1v1h-1zM12,31h1v1h-1zM14,31h1v1h-1zM18,31h1v1h-1zM19,31h1v1h-1zM20,31h1v1h-1zM21,31h1v1h-1zM24,31h1v1h-1zM25,31h1v1h-1zM30,31h1v1h-1zM34,31h1v1h-1zM35,31h1v1h-1zM37,31h1v1h-1zM2,32h1v1h-1zM3,32h1v1h-1zM4,32h1v1h-1zM5,32h1v1h-1zM6,32h1v1h-1zM7,32h1v1h-1zM8,32h1v1h-1zM17,32h1v1h-1zM18,32h1v1h-1zM20,32h1v1h-1zM22,32h1v1h-1zM23,32h1v1h-1zM27,32h1v1h-1zM30,32h1v1h-1zM32,32h1v1h-1zM34,32h1v1h-1zM36,32h1v1h-1zM38,32h1v1h-1zM2,33h1v1h-1zM8,33h1v1h-1zM10,33h1v1h-1zM11,33h1v1h-1zM14,33h1v1h-1zM15,33h1v1h-1zM23,33h1v1h-1zM24,33h1v1h-1zM28,33h1v1h-1zM30,33h1v1h-1zM34,33h1v1h-1zM35,33h1v1h-1zM37,33h1v1h-1zM2,34h1v1h-1zM4,34h1v1h-1zM5,34h1v1h-1zM6,34h1v1h-1zM8,34h1v1h-1zM10,34h1v1h-1zM12,34h1v1h-1zM14,34h1v1h-1zM16,34h1v1h-1zM17,34h1v1h-1zM19,34h1v1h-1zM21,34h1v1h-1zM24,34h1v1h-1zM27,34h1v1h-1zM29,34h1v1h-1zM30,34h1v1h-1zM31,34h1v1h-1zM32,34h1v1h-1zM33,34h1v1h-1zM34,34h1v1h-1zM36,34h1v1h-1zM37,34h1v1h-1zM2,35h1v1h-1zM4,35h1v1h-1zM5,35h1v1h-1zM6,35h1v1h-1zM8,35h1v1h-1zM10,35h1v1h-1zM11,35h1v1h-1zM12,35h1v1h-1zM15,35h1v1h-1zM16,35h1v1h-1zM18,35h1v1h-1zM19,35h1v1h-1zM21,35h1v1h-1zM22,35h1v1h-1zM23,35h1v1h-1zM25,35h1v1h-1zM26,35h1v1h-1zM27,35h1v1h-1zM28,35h1v1h-1zM29,35h1v1h-1zM30,35h1v1h-1zM32,35h1v1h-1zM34,35h1v1h-1zM37,35h1v1h-1zM38,35h1v1h-1zM2,36h1v1h-1zM4,36h1v1h-1zM5,36h1v1h-1zM6,36h1v1h-1zM8,36h1v1h-1zM10,36h1v1h-1zM12,36h1v1h-1zM16,36h1v1h-1zM17,36h1v1h-1zM18,36h1v1h-1zM20,36h1v1h-1zM23,36h1v1h-1zM28,36h1v1h-1zM30,36h1v1h-1zM35,36h1v1h-1zM36,36h1v1h-1zM37,36h1v1h-1zM38,36h1v1h-1zM2,37h1v1h-1zM8,37h1v1h-1zM11,37h1v1h-1zM14,37h1v1h-1zM15,37h1v1h-1zM21,37h1v1h-1zM22,37h1v1h-1zM23,37h1v1h-1zM26,37h1v1h-1zM29,37h1v1h-1zM30,37h1v1h-1zM32,37h1v1h-1zM34,37h1v1h-1zM35,37h1v1h-1zM38,37h1v1h-1zM2,38h1v1h-1zM3,38h1v1h-1zM4,38h1v1h-1zM5,38h1v1h-1zM6,38h1v1h-1zM7,38h1v1h-1zM8,38h1v1h-1zM10,38h1v1h-1zM12,38h1v1h-1zM13,38h1v1h-1zM15,38h1v1h-1zM17,38h1v1h-1zM18,38h1v1h-1zM19,38h1v1h-1zM21,38h1v1h-1zM24,38h1v1h-1zM25,38h1v1h-1zM27,38h1v1h-1zM28,38h1v1h-1zM31,38h1v1h-1zM32,38h1v1h-1zM34,38h1v1h-1zM36,38h1v1h-1zM37,38h1v1h-1zM38,38h1v1h-1z" fill="#000"/></svg></div>
+    </div>
+    <p class="mk-home-link"><a href="https://mkpa.netlify.app/" target="_blank" rel="noopener">MKPA 工具箱：更多實用工具 ↗</a></p>
+    <p class="mk-copy">© <span class="mk-year">2026</span> Michael Koo Protection Alliance (MKPA). 版權所有。</p>
+  </footer>
+</main>
+
+<!-- 保單編輯 -->
+<dialog id="dlgPolicy" aria-label="保單資料">
+  <form method="dialog" id="policyForm">
+    <div class="dlg-head"><h2 id="dlgTitle" style="font-size:18px">保單資料</h2><button type="button" class="btn ghost sm" onclick="dlgPolicy.close()">關閉</button></div>
+    <div class="dlg-body">
+      <p class="small muted" style="margin:0 0 10px">只填保單文件上有的資料；冇嘅留空，報告會顯示「沒有提供資訊」。唔好填身份證或銀行戶口號碼。</p>
+      <div class="grid">
+        <label class="f">保險公司<input type="text" name="company" list="coList" autocomplete="off"></label>
+        <label class="f">產品名稱<input type="text" name="plan" autocomplete="off"></label>
+        <label class="f">產品類別<select name="cat" id="catSel"></select></label>
+        <label class="f">保單號碼<input type="text" name="number" autocomplete="off"><small>唔會放入分享連結</small></label>
+        <label class="f">持有人<input type="text" name="holder" autocomplete="off"></label>
+        <label class="f">受保人<input type="text" name="insured" autocomplete="off"></label>
+        <label class="f">受益人<input type="text" name="beneficiary" autocomplete="off"></label>
+        <label class="f">貨幣<select name="cur"><option value="HKD">港元</option><option value="USD">美元（以 7.8 折算）</option></select></label>
+        <label class="f">生效日期<input type="text" name="start" placeholder="例如 2018-03-05"></label>
+        <label class="f">保障年期<input type="text" name="term" placeholder="例如 終身／至 65 歲／20 年"></label>
+        <label class="f">保費金額<input type="number" name="premium" inputmode="decimal" min="0" step="any"></label>
+        <label class="f">繳費方式<select name="freq"><option value="">不清楚</option><option value="m">每月</option><option value="q">每季</option><option value="h">每半年</option><option value="y">每年</option><option value="s">整付</option><option value="paid">已繳清</option></select></label>
+        <label class="f">保費到期日<input type="text" name="due" placeholder="例如 每年 3 月 5 日"></label>
+        <label class="f">供款年期<input type="text" name="payYears" placeholder="例如 20 年"></label>
+        <label class="f">最後供款日期<input type="text" name="payEnd" placeholder="例如 2037-03-05"></label>
+      </div>
+      <h3 style="margin:18px 0 0">保障內容（基本計劃及附加契約，逐項填）</h3>
+      <p class="small muted" style="margin:2px 0 0">保額：醫療填每年保障限額；傷殘入息填每月金額；住院現金填每日金額。</p>
+      <div class="items" id="items"></div>
+      <button type="button" class="btn sm" style="margin-top:10px" onclick="addItemRow()">＋ 加一項保障</button>
+      <label class="f" style="margin-top:14px">備註<input type="text" name="note" autocomplete="off"></label>
+      <details class="more" id="rawWrap" hidden><summary>PDF 讀到的文字（核對用，身份證及戶口號碼已略去）</summary><div class="rawtxt" id="rawTxt"></div></details>
+    </div>
+    <div class="dlg-foot"><button type="button" class="btn ghost" onclick="dlgPolicy.close()">取消</button><button type="submit" class="btn primary" value="save">儲存</button></div>
+  </form>
+</dialog>
+<datalist id="coList"></datalist>
+
+<!-- Google Sheet 設定 -->
+<dialog id="dlgSettings" aria-label="Google Sheet 設定">
+  <div class="dlg-head"><h2 style="font-size:18px">Google Sheet 設定</h2><button type="button" class="btn ghost sm" onclick="dlgSettings.close()">關閉</button></div>
+  <div class="dlg-body">
+    <p class="small muted" style="margin:0 0 10px">接駁後，客戶資料會自動記錄喺你自己嘅 Google Sheet，喺任何一部機登入同一個接駁器都見到。網址同密碼只會存喺呢部機。</p>
+    <div class="grid" style="grid-template-columns:1fr">
+      <label class="f">接駁器網址（Apps Script 網頁應用程式網址）<input type="text" id="setUrl" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off"></label>
+      <label class="f">密碼（Apps Script 入面設定嘅 PASSCODE）<input type="text" id="setPass" autocomplete="off" style="-webkit-text-security:disc"></label>
+    </div>
+    <p class="status" id="setStatus" role="status"></p>
+    <details class="more"><summary>第一次設定步驟（約 5 分鐘）</summary>
+      <ol class="small" style="margin:8px 0 0;padding-left:20px;line-height:1.8">
+        <li>喺 Google Drive 開一個新 Google Sheet（例如叫「MKPA 客戶保單」）。</li>
+        <li>撳「擴充功能 → Apps Script」，刪走入面原有代碼，撳下面「複製接駁器代碼」再貼上，儲存。<br><button type="button" class="btn sm" onclick="copyCode(this)">複製接駁器代碼</button></li>
+        <li>左邊齒輪「專案設定」→ 最底「指令碼屬性」→ 新增：屬性 <code>PASSCODE</code>，值填一個你自己嘅密碼（最少 12 個字元）。</li>
+        <li>右上「部署 → 新增部署作業」→ 類型揀「網頁應用程式」；執行身分「我」；存取權「所有人」→ 部署 → 授權。</li>
+        <li>複製「網頁應用程式網址」，貼喺上面，再填密碼，撳「測試並儲存」。</li>
+      </ol>
+      <p class="small muted">之後改咗 Code.gs 要「管理部署作業 → 編輯 → 新版本」先會生效。</p>
+    </details>
+  </div>
+  <div class="dlg-foot"><button type="button" class="btn danger" onclick="disconnect()">中斷接駁</button><button type="button" class="btn" onclick="uploadAllLocal()">上傳本機客戶</button><button type="button" class="btn primary" onclick="testSettings()">測試並儲存</button></div>
+</dialog>
+
+<!-- 匯入 -->
+<dialog id="dlgImport" aria-label="匯入資料">
+  <div class="dlg-head"><h2 style="font-size:18px">匯入資料</h2><button type="button" class="btn ghost sm" onclick="dlgImport.close()">關閉</button></div>
+  <div class="dlg-body">
+    <p class="small muted" style="margin:0 0 8px">揀之前「匯出檔案」存低嘅 .json 檔，或者貼上 Claude 整理好嘅匯入資料。匯入嘅保單會加喺現有保單後面。</p>
+    <input type="file" id="importFile" accept=".json,application/json">
+    <textarea id="importText" placeholder='{"policies":[...]}' style="margin-top:10px"></textarea>
+    <label class="check"><input type="checkbox" id="importReplace"> 取代現有全部資料（包括客戶資料）</label>
+    <p class="status" id="importStatus" role="status"></p>
+  </div>
+  <div class="dlg-foot"><button type="button" class="btn ghost" onclick="dlgImport.close()">取消</button><button type="button" class="btn primary" onclick="doImport()">匯入</button></div>
+</dialog>
+
+<script>
+/* 分享呢個方案：手機彈出分享選單（WhatsApp 等），電腦複製連結。
+   url 要包括客人揀嘅設定（例如放喺 # 後面），但唔可以包括客人姓名。 */
+function mkShare(url){
+  url=url||location.href;
+  if(navigator.share&&matchMedia('(pointer:coarse)').matches){navigator.share({title:document.title,url:url}).catch(function(){});return;}
+  (navigator.clipboard?navigator.clipboard.writeText(url):Promise.reject()).then(
+    function(){mkToast('已複製連結，客人撳開會見到同一個方案');},
+    function(){window.prompt('複製呢條連結：',url);});
+}
+function mkToast(msg){var t=document.createElement('div');t.className='mk-toast';t.setAttribute('role','status');t.textContent=msg;(document.querySelector('dialog[open]')||document.body).appendChild(t);setTimeout(function(){t.remove();},2400);}
+</script>
+<script>
+(function(){var d=new Date();
+document.querySelectorAll('.mk-year').forEach(function(e){e.textContent=d.getFullYear();});
+document.querySelectorAll('.mk-print-date').forEach(function(e){e.textContent=d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日';});})();
+</script>
+
+<script>
+/* ================= 綜合保單檢視 ================= */
+const FX = {HKD:1, USD:7.8};          // 外幣折算港元（固定 7.8，見 CLAUDE.md 數據來源）
+const STORE = 'mkpa-policy-summary-v2';      // 本機：所有客戶
+const STORE_V1 = 'mkpa-policy-summary-v1';
+const STORE_REMOTE = 'mkpa-policy-summary-remote'; // 本機：Google Sheet 接駁器網址同密碼（唔會放入 repo）
+const PDFJS = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/';
+const NA = '<span class="na">沒有提供資訊</span>';
+
+/* 保障種類：k＝代號、cat＝MKPA 分類色、row＝計入邊行缺口分析 */
+const TYPES = [
+  {k:'life',  l:'人壽',     cat:2, row:'life'},
+  {k:'med',   l:'住院醫療', cat:1, row:'med'},
+  {k:'cash',  l:'住院現金', cat:1, row:'cash'},
+  {k:'op',    l:'門診',     cat:1, row:'cash'},
+  {k:'dental',l:'牙科',     cat:1, row:'cash'},
+  {k:'ci',    l:'危疾',     cat:3, row:'ci'},
+  {k:'cancer',l:'癌症',     cat:6, row:'ci'},
+  {k:'acc',   l:'意外',     cat:4, row:'acc'},
+  {k:'di',    l:'傷殘入息', cat:7, row:'di'},
+  {k:'ltc',   l:'長期護理', cat:7, row:'di'},
+  {k:'sav',   l:'儲蓄',     cat:5, row:'sav'},
+  {k:'ann',   l:'年金',     cat:5, row:'sav'},
+  {k:'inv',   l:'投資相連', cat:5, row:'inv'},
+  {k:'edu',   l:'教育基金', cat:5, row:'edu'},
+  {k:'travel',l:'旅遊',     cat:7, row:'travel'},
+  {k:'other', l:'其他',     cat:7, row:null},
+];
+const T = Object.fromEntries(TYPES.map(t=>[t.k,t]));
+const UNIT = {med:'／年', cash:'／日', di:'／月'};
+
+/* 缺口分析 12 行 */
+const ROWS = [
+  {k:'life',   l:'人壽保障',               cat:2},
+  {k:'med',    l:'醫療保障',               cat:1},
+  {k:'cash',   l:'住院現金／門診／牙科',   cat:1},
+  {k:'ci',     l:'危疾保障',               cat:3},
+  {k:'acc',    l:'意外保障',               cat:4},
+  {k:'di',     l:'傷殘入息／長期病患',     cat:7},
+  {k:'sav',    l:'儲蓄／退休（含強積金、TVC、延期年金）', cat:5},
+  {k:'inv',    l:'財富增值／投資',         cat:5},
+  {k:'emer',   l:'應急儲備／流動性',       cat:7},
+  {k:'estate', l:'遺產／傳承規劃',         cat:7},
+  {k:'edu',    l:'子女教育（如適用）',     cat:5},
+  {k:'travel', l:'旅遊／海外醫療（如適用）', cat:7},
+];
+const RATES = {none:'沒有保障', low:'非常低', mid:'中等', ok:'相對安全', na:'未能評估', notapp:'不適用'};
+
+/* 香港常見保險公司（PDF 自動辨認用；名單來源見 CLAUDE.md）*/
+const COMPANIES = [
+  ['友邦 AIA', /友邦|\bAIA\b/g], ['保誠 Prudential', /保誠|Prudential/gi], ['宏利 Manulife', /宏利|Manulife/gi],
+  ['安盛 AXA', /安盛|\bAXA\b/g], ['富衛 FWD', /富衛|\bFWD\b/g], ['永明 Sun Life', /永明|Sun ?Life/gi],
+  ['滙豐人壽 HSBC Life', /滙豐人壽|匯豐人壽|HSBC Life/gi], ['中銀人壽 BOC Life', /中銀人壽|BOC ?Life/gi],
+  ['中國人壽（海外）China Life', /中國人壽|China Life/gi], ['恒生保險 Hang Seng', /恒生保險|Hang Seng Insurance/gi],
+  ['萬通保險 YF Life', /萬通保險|萬通|YF Life/gi], ['周大福人壽 CTF Life', /周大福人壽|CTF Life|富通保險|FTLife/gi],
+  ['忠意 Generali', /忠意|Generali/gi], ['安達 Chubb', /安達|Chubb/gi], ['蘇黎世 Zurich', /蘇黎世|Zurich/gi],
+  ['中國太平 China Taiping', /中國太平|China Taiping/gi], ['保柏 Bupa', /保柏|Bupa/gi], ['信諾 Cigna', /信諾|Cigna/gi],
+  ['藍十字 Blue Cross', /藍十字|Blue Cross/gi], ['東亞人壽 BEA Life', /東亞人壽|BEA Life/gi],
+  ['富邦人壽 Fubon Life', /富邦人壽|Fubon Life/gi], ['中國平安人壽 Ping An Life', /平安人壽|Ping An Life/gi],
+  ['恒安標準人壽 Heng An Standard', /恒安標準|Heng An Standard/gi], ['香港人壽 Hong Kong Life', /香港人壽|Hong Kong Life/gi],
+  ['立橋人壽 Well Link Life', /立橋人壽|Well Link Life/gi], ['大新人壽 Dah Sing Life', /大新人壽|Dah Sing Life/gi],
+];
+
+const DEF_T = {lifeX:10, ciX:3, ciExtra:0, accX:5, diPct:65, medLimit:1000000, emerMonths:6};
+let DB = {clients:{}, current:null};   // 本機客戶庫
+let S = blank();        // 而家打開緊嘅客戶
+let readOnly = false;   // 由分享連結開：唔寫入本機
+let editing = null;     // 編輯緊嘅保單 id
+let RLIST = null;       // Google Sheet 客戶列表（摘要）
+let pushTimer = null;
+
+function blank(id){return {v:1, id:id||null, client:{}, targets:{...DEF_T}, policies:[], adj:{}, updatedAt:0};}
+const $ = s=>document.querySelector(s);
+const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v=>{const n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(n)?n:0;};
+const has = v=>v!==undefined&&v!==null&&String(v).trim()!=='';
+const hk = n=>'HK$'+Math.round(n).toLocaleString('en-US');
+const money = (n,cur)=>(cur==='USD'?'US$':'HK$')+(+n).toLocaleString('en-US',{maximumFractionDigits:2});
+const toHK = (n,cur)=>num(n)*(FX[cur]||1);
+const uid = ()=>Math.random().toString(36).slice(2,9);
+const tv = k=>num(S.targets[k]!=null&&S.targets[k]!==''?S.targets[k]:DEF_T[k]);
+
+/* ---------- 儲存（本機 + Google Sheet）---------- */
+function persist(){ try{localStorage.setItem(STORE, JSON.stringify(DB));}catch(e){} }
+function save(){
+  if(readOnly||!S.id) return;
+  S.updatedAt=Date.now(); DB.clients[S.id]=S; DB.current=S.id; persist();
+  setSync(remoteCfg()?'warn':'', remoteCfg()?'未同步…':'已儲存在這部裝置（未接駁 Google Sheet）');
+  schedulePush();
+}
+function load(){
+  try{const j=JSON.parse(localStorage.getItem(STORE)||'null'); if(j&&j.clients) DB=j;}catch(e){}
+  try{ // 舊版（單一客戶）搬過嚟
+    const o=JSON.parse(localStorage.getItem(STORE_V1)||'null');
+    if(o&&o.policies&&(o.policies.length||(o.client&&o.client.name))){ const id=newId(); DB.clients[id]=Object.assign(blank(id),o,{id,updatedAt:Date.now()}); persist(); }
+    localStorage.removeItem(STORE_V1);
+  }catch(e){}
+  if(DB.current&&DB.clients[DB.current]) S=DB.clients[DB.current];
+}
+function changed(){ save(); renderAll(); }
+function newId(){ const d=new Date(); return 'C'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'-'+uid().slice(0,5); }
+function stamp(t){ if(!t) return '—'; const d=new Date(t); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function summary(c){
+  const yearly=(c.policies||[]).reduce((a,p)=>a+annualPrem(p),0);
+  const cos=[...new Set((c.policies||[]).map(p=>(p.company||'').trim()).filter(Boolean))];
+  return {id:c.id, name:(c.client||{}).name||'', age:(c.client||{}).age||'', income:(c.client||{}).income||'', policies:(c.policies||[]).length, companies:cos.join('、'), premium:Math.round(yearly), updatedAt:c.updatedAt||0};
+}
+
+/* ---------- Google Sheet（Apps Script 接駁器）---------- */
+function remoteCfg(){ try{const r=JSON.parse(localStorage.getItem(STORE_REMOTE)||'null'); return r&&r.url&&r.pass?r:null;}catch(e){return null;} }
+async function api(action, extra, cfg){
+  cfg=cfg||remoteCfg(); if(!cfg) throw new Error('未接駁 Google Sheet');
+  const res=await fetch(cfg.url,{method:'POST',body:JSON.stringify(Object.assign({action,pass:cfg.pass},extra||{}))});
+  const j=await res.json().catch(()=>({ok:false,error:'接駁器回應唔係 JSON（檢查網址同部署存取權）'}));
+  if(!j.ok) throw new Error(j.error||'接駁器出錯');
+  return j;
+}
+function clean(c){ const o=JSON.parse(JSON.stringify(c)); (o.policies||[]).forEach(p=>delete p.raw); return o; }
+function setSync(cls,msg){ const el=$('#syncLine'); if(el){el.className='syncline '+(cls||'');el.textContent=msg;} }
+function schedulePush(){ if(!remoteCfg()) return; clearTimeout(pushTimer); pushTimer=setTimeout(pushNow,1500); }
+async function pushNow(c){
+  c=c||S; if(!remoteCfg()||!c.id) return;
+  if(c===S) setSync('warn','同步緊 Google Sheet…');
+  try{ await api('save',{client:clean(c),summary:summary(c)}); if(c===S) setSync('ok','已同步到 Google Sheet（'+stamp(Date.now()).slice(11)+'）');
+    if(RLIST){ const s=summary(c), i=RLIST.findIndex(x=>x.id===c.id); if(i>=0) RLIST[i]=s; else RLIST.push(s); } }
+  catch(e){ if(c===S) setSync('err','同步失敗：'+e.message+'。資料已存在這部裝置，改動後會再試。'); throw e; }
+}
+async function syncList(){
+  const line=$('#connLine'), cfg=remoteCfg();
+  if(!cfg){ line.className='syncline warn'; line.textContent='未接駁 Google Sheet：客戶資料只存在這部裝置。撳「Google Sheet 設定」接駁。'; RLIST=null; renderClients(); return; }
+  line.className='syncline'; line.textContent='讀取緊 Google Sheet…';
+  try{ RLIST=(await api('list')).clients||[]; line.className='syncline ok'; line.textContent='已接駁 Google Sheet（共 '+RLIST.length+' 位客戶）'; }
+  catch(e){ line.className='syncline err'; line.textContent='讀取 Google Sheet 失敗：'+e.message+'。暫時顯示這部裝置的資料。'; RLIST=null; }
+  renderClients();
+}
+const dlgSettings=$('#dlgSettings');
+function openSettings(){ const c=remoteCfg()||{}; $('#setUrl').value=c.url||''; $('#setPass').value=c.pass||''; $('#setStatus').textContent=''; dlgSettings.showModal(); }
+async function testSettings(){
+  const cfg={url:$('#setUrl').value.trim(), pass:$('#setPass').value.trim()}, st=$('#setStatus');
+  if(!/^https:\/\/script\.google(usercontent)?\.com\//.test(cfg.url)){ st.textContent='網址應該係 https://script.google.com/macros/s/…/exec'; return; }
+  if(!cfg.pass){ st.textContent='請填密碼。'; return; }
+  st.textContent='測試緊…';
+  try{ await api('ping',{},cfg); localStorage.setItem(STORE_REMOTE,JSON.stringify(cfg)); st.textContent='接駁成功。'; mkToast('已接駁 Google Sheet'); dlgSettings.close(); syncList(); }
+  catch(e){ st.textContent='接駁失敗：'+e.message; }
+}
+async function copyCode(btn){
+  try{ const t=await (await fetch('apps-script/Code.gs',{cache:'no-store'})).text(); await navigator.clipboard.writeText(t); btn.textContent='已複製'; }
+  catch(e){ window.open('apps-script/Code.gs','_blank'); }
+}
+function disconnect(){ if(!confirm('中斷接駁？Google Sheet 入面嘅資料唔會刪除，這部裝置會唔再同步。')) return; try{localStorage.removeItem(STORE_REMOTE);}catch(e){} dlgSettings.close(); syncList(); }
+async function uploadAllLocal(){
+  if(!remoteCfg()){ $('#setStatus').textContent='請先測試並儲存接駁。'; return; }
+  const all=Object.values(DB.clients); let ok=0;
+  $('#setStatus').textContent='上傳緊 '+all.length+' 位客戶…';
+  for(const c of all){ try{ await pushNow(c); ok++; }catch(e){} }
+  $('#setStatus').textContent='已上傳 '+ok+'／'+all.length+' 位客戶。'; syncList();
+}
+
+/* ---------- 客戶 ---------- */
+function renderClients(){
+  const q=($('#q').value||'').trim().toLowerCase(), map={};
+  Object.values(DB.clients).forEach(c=>{ map[c.id]=Object.assign(summary(c),{local:true}); });
+  (RLIST||[]).forEach(r=>{ const l=map[r.id]; map[r.id]=Object.assign({},r,{local:!!l, newerLocal:l&&l.updatedAt>(+r.updatedAt||0), remote:true}); if(l&&l.updatedAt>(+r.updatedAt||0)) Object.assign(map[r.id],{name:l.name,age:l.age,policies:l.policies,companies:l.companies,premium:l.premium,updatedAt:l.updatedAt}); });
+  let list=Object.values(map).sort((a,b)=>(+b.updatedAt||0)-(+a.updatedAt||0));
+  if(q) list=list.filter(c=>(String(c.name)+' '+String(c.companies)).toLowerCase().includes(q));
+  if(RLIST){ const l=$('#connLine'); l.className='syncline ok'; l.textContent='已接駁 Google Sheet（共 '+RLIST.length+' 位客戶）'; }
+  const box=$('#clist');
+  if(!list.length){ box.innerHTML='<div class="empty">'+(q?'搵唔到「'+esc(q)+'」。':'未有客戶。撳「＋ 新增客戶」開始。')+'</div>'; return; }
+  box.innerHTML='<div class="clist">'+list.map(c=>'<button type="button" class="ccard" data-id="'+esc(c.id)+'"><b>'+(esc(c.name)||'未命名客戶')+'</b>'+
+    '<span>'+(has(c.age)?esc(c.age)+' 歲｜':'')+(+c.policies||0)+' 份保單'+(+c.premium?'｜每年保費 '+hk(+c.premium):'')+'</span>'+
+    (c.companies?'<span>'+esc(c.companies)+'</span>':'')+
+    '<span class="when">更新：'+stamp(+c.updatedAt)+(RLIST&&!c.remote?'｜<span style="display:inline;color:var(--mk-warn)">只在這部裝置</span>':'')+(c.newerLocal?'｜<span style="display:inline;color:var(--mk-warn)">未同步</span>':'')+'</span></button>').join('')+'</div>';
+  box.querySelectorAll('.ccard').forEach(b=>b.addEventListener('click',()=>openClient(b.dataset.id)));
+}
+$('#q').addEventListener('input',renderClients);
+async function openClient(id){
+  let c=DB.clients[id];
+  if(remoteCfg()){
+    mkToast('讀取緊客戶資料…');
+    try{ const r=(await api('get',{id})).client; if(r&&(!c||(+r.updatedAt||0)>(c.updatedAt||0))){ c=Object.assign(blank(id),r); DB.clients[id]=c; persist(); } }
+    catch(e){ if(!c){ mkToast('讀取失敗：'+e.message); return; } }
+  }
+  if(!c) return;
+  S=c; DB.current=id; persist(); fillForms(); renderAll();
+  setSync(remoteCfg()?'ok':'', remoteCfg()?'已同步到 Google Sheet':'已儲存在這部裝置（未接駁 Google Sheet）');
+  showView('input',true);
+}
+function newClient(){
+  const id=newId(); S=blank(id); S.createdAt=Date.now(); DB.clients[id]=S; DB.current=id;
+  fillForms(); save(); renderAll(); showView('input',true);
+  setTimeout(()=>{const n=document.querySelector('[data-c=name]'); if(n) n.focus();},50);
+}
+async function deleteClient(){
+  if(!S.id) return;
+  if(!confirm('刪除客戶「'+(S.client.name||'未命名客戶')+'」及其全部保單？'+(remoteCfg()?'\nGoogle Sheet 會將這行移到「已刪除」工作表。':'此動作不能復原。'))) return;
+  const id=S.id; delete DB.clients[id]; DB.current=null; S=blank(); persist();
+  if(remoteCfg()){ try{ await api('delete',{id}); if(RLIST) RLIST=RLIST.filter(x=>x.id!==id); }catch(e){ mkToast('Google Sheet 刪除失敗：'+e.message); } }
+  showView('clients',true);
+}
+
+/* ---------- 分頁 ---------- */
+function showView(v,scroll){
+  document.querySelectorAll('.mk-tab').forEach(b=>b.setAttribute('aria-selected', b.dataset.view===v?'true':'false'));
+  $('#viewClients').hidden = v!=='clients'; $('#viewInput').hidden = v!=='input'; $('#viewReport').hidden = v!=='report';
+  $('#noClient').hidden = !!S.id; $('#clientWork').hidden = !S.id;
+  if(v==='report') renderReport();
+  if(v==='clients') renderClients();
+  if(scroll) window.scrollTo({top:0});
+}
+document.querySelectorAll('.mk-tab').forEach(b=>b.addEventListener('click',()=>showView(b.dataset.view,true)));
+function curView(){return !$('#viewReport').hidden?'report':!$('#viewInput').hidden?'input':'clients';}
+function printReport(){ renderReport(); window.print(); }
+
+/* ---------- 客戶資料表單 ---------- */
+function bindForms(){
+  document.querySelectorAll('[data-c]').forEach(el=>{
+    el.addEventListener('input',()=>{ if(!S.id) return; S.client[el.dataset.c]=el.value; changed();});
+  });
+  document.querySelectorAll('[data-t]').forEach(el=>{
+    el.addEventListener('input',()=>{S.targets[el.dataset.t]=el.value; changed();});
+  });
+}
+function fillForms(){
+  document.querySelectorAll('[data-c]').forEach(el=>{el.value = S.client[el.dataset.c]==null?'':S.client[el.dataset.c];});
+  document.querySelectorAll('[data-t]').forEach(el=>{el.value = S.targets[el.dataset.t]==null?DEF_T[el.dataset.t]:S.targets[el.dataset.t];});
+}
+
+/* ---------- 保單計算 ---------- */
+function annualPrem(p){
+  const f={m:12,q:4,h:2,y:1}[p.freq]; if(!f||!has(p.premium)) return 0;
+  return toHK(p.premium,p.cur)*f;
+}
+function premText(p){
+  if(p.freq==='paid') return '已繳清';
+  if(!has(p.premium)) return NA;
+  const lab={m:'每月',q:'每季',h:'每半年',y:'每年',s:'整付'}[p.freq]||'';
+  let s=(lab?lab+' ':'')+'<span class="num">'+money(num(p.premium),p.cur)+'</span>';
+  if(p.cur==='USD') s+='<br><span class="na">約 '+hk(toHK(p.premium,p.cur))+'</span>';
+  if(!lab) s+='<br><span class="na">繳費方式沒有提供資訊</span>';
+  return s;
+}
+function mainItem(p){
+  const its=(p.items||[]).filter(i=>has(i.amount));
+  return its.find(i=>i.type===p.cat)||its[0]||null;
+}
+function sumRow(row, monthly){
+  let tot=0,n=0,list=[];
+  S.policies.forEach(p=>(p.items||[]).forEach(i=>{
+    const t=T[i.type]; if(!t||t.row!==row) return;
+    n++; list.push({p,i}); if(has(i.amount)) tot+=toHK(i.amount,p.cur);
+  }));
+  return {tot,n,list};
+}
+function sumType(type){let tot=0,n=0;S.policies.forEach(p=>(p.items||[]).forEach(i=>{if(i.type===type){n++;if(has(i.amount))tot+=toHK(i.amount,p.cur);}}));return {tot,n};}
+function ratio(cur,tgt){ if(cur<=0) return 'none'; const r=cur/tgt; return r<0.5?'low':r<1?'mid':'ok'; }
+
+/* ---------- 缺口分析 ---------- */
+function gaps(){
+  const c=S.client, inc=num(c.income), hasInc=inc>0, out={};
+  const need='（未填年收入，未能計算）';
+  const short=(cur,tgt)=>'尚欠約 '+hk(tgt-cur)+'。';
+  // 人壽
+  { const s=sumRow('life'); const tgt=inc*tv('lifeX')+num(c.debt);
+    const r={cur:s.n?'<span class="num">'+hk(s.tot)+'</span>（'+s.n+' 項）':'沒有保障',
+      tgt:hasInc?'<span class="num">'+hk(tgt)+'</span><br><span class="na">年收入 '+tv('lifeX')+' 倍'+(num(c.debt)?'＋未償還貸款':'')+'（參考 8–10 倍）</span>':'年收入 8–10 倍'+(num(c.debt)?'＋未償還貸款':'')+need};
+    if(!s.n){r.rate='none';r.gap='沒有人壽保障。可考慮安排人壽保障，令家人在收入中斷時有足夠支持。';}
+    else if(!hasInc){r.rate='na';r.gap='請提供年收入以評估是否足夠。';}
+    else {r.rate=ratio(s.tot,tgt);r.gap=r.rate==='ok'?'已達參考目標。':short(s.tot,tgt)+'可考慮補足人壽保障。';}
+    out.life=r; }
+  // 醫療
+  { const s=sumRow('med'); const lim=tv('medLimit'); let max=0;
+    s.list.forEach(x=>{if(has(x.i.amount))max=Math.max(max,toHK(x.i.amount,x.p.cur));});
+    const r={cur:s.n?s.n+' 項住院醫療'+(max?'<br>每年限額最高 <span class="num">'+hk(max)+'</span>':'<br><span class="na">每年限額沒有提供資訊</span>'):'沒有保障',
+      tgt:'有住院醫療保障，每年限額不少於 <span class="num">'+hk(lim)+'</span>'};
+    if(!s.n){r.rate='none';r.gap='沒有住院醫療保障。可考慮安排住院醫療保障（例如自願醫保）。';}
+    else if(!max){r.rate='mid';r.gap='已有住院醫療保障；保單沒有提供每年限額，請核對。';}
+    else {r.rate=ratio(max,lim);r.gap=r.rate==='ok'?'已達參考目標。':'每年限額較低，可考慮提高保障限額。';}
+    if(s.n>1) r.gap+=' 多於一份醫療保單時，賠償一般以實際支出為上限，可留意有否重複。';
+    out.med=r; }
+  // 住院現金／門診／牙科
+  { const kinds=['cash','op','dental'].filter(k=>sumType(k).n);
+    const r={cur:kinds.length?kinds.map(k=>T[k].l).join('、'):'沒有保障', tgt:'按需要（屬額外保障）'};
+    r.rate=!kinds.length?'none':kinds.length===1?'mid':'ok';
+    r.gap=!kinds.length?'沒有相關保障，屬額外保障，可按需要考慮。':kinds.length===3?'已有住院現金、門診及牙科保障。':'已有部分額外保障，其餘可按需要考慮。';
+    out.cash=r; }
+  // 危疾
+  { const ci=sumType('ci'), ca=sumType('cancer'); const tgt=inc*tv('ciX')+tv('ciExtra');
+    const r={cur:ci.n?'<span class="num">'+hk(ci.tot)+'</span>（'+ci.n+' 項）':'沒有保障',
+      tgt:hasInc?'<span class="num">'+hk(tgt)+'</span><br><span class="na">年收入 '+tv('ciX')+' 倍'+(tv('ciExtra')?'＋治療費 '+hk(tv('ciExtra')):'')+'（參考 3–5 倍）</span>':'年收入 3–5 倍＋治療費'+need};
+    if(ca.n) r.cur+='<br><span class="na">另有癌症保障 '+hk(ca.tot)+'（只保癌症，不計入）</span>';
+    if(!ci.n){r.rate='none';r.gap='沒有危疾保障。可考慮安排危疾保障，應付治療期間的收入損失及開支。';}
+    else if(!hasInc){r.rate='na';r.gap='請提供年收入以評估是否足夠。';}
+    else {r.rate=ratio(ci.tot,tgt);r.gap=r.rate==='ok'?'已達參考目標。':short(ci.tot,tgt)+'可考慮補足危疾保障。';}
+    out.ci=r; }
+  // 意外
+  { const s=sumRow('acc'); const tgt=inc*tv('accX');
+    const r={cur:s.n?'<span class="num">'+hk(s.tot)+'</span>（'+s.n+' 項）':'沒有保障',
+      tgt:hasInc?'<span class="num">'+hk(tgt)+'</span><br><span class="na">年收入 '+tv('accX')+' 倍</span>':'年收入 '+tv('accX')+' 倍'+need};
+    if(!s.n){r.rate='none';r.gap='沒有意外保障。可考慮安排意外保障。';}
+    else if(!hasInc){r.rate='na';r.gap='請提供年收入以評估是否足夠。';}
+    else {r.rate=ratio(s.tot,tgt);r.gap=r.rate==='ok'?'已達參考目標。':short(s.tot,tgt)+'可考慮補足意外保障。';}
+    out.acc=r; }
+  // 傷殘入息
+  { const di=sumType('di'), ltc=sumType('ltc'); const tgt=inc/12*tv('diPct')/100;
+    const r={cur:di.n?'每月 <span class="num">'+hk(di.tot)+'</span>':'沒有保障',
+      tgt:hasInc?'每月 <span class="num">'+hk(tgt)+'</span><br><span class="na">月入 '+tv('diPct')+'%（參考 60–70%）</span>':'月入 60–70%'+need};
+    if(ltc.n) r.cur+='<br><span class="na">另有長期護理保障 '+ltc.n+' 項</span>';
+    if(!di.n){r.rate=ltc.n?'low':'none';r.gap=ltc.n?'只有長期護理保障，沒有傷殘入息。':'沒有傷殘入息保障。可考慮安排，以應付長期無法工作時的收入損失。';}
+    else if(!hasInc){r.rate='na';r.gap='請提供年收入以評估是否足夠。';}
+    else {r.rate=ratio(di.tot,tgt);r.gap=r.rate==='ok'?'已達參考目標。':'每月尚欠約 '+hk(tgt-di.tot)+'。可考慮補足傷殘入息保障。';}
+    out.di=r; }
+  // 儲蓄／退休
+  { const s=sumRow('sav'); const mpf=num(c.mpf), tgt=num(c.retireTarget);
+    let prem=0; S.policies.forEach(p=>{if((p.items||[]).some(i=>T[i.type]&&T[i.type].row==='sav')) prem+=annualPrem(p);});
+    const parts=[]; if(s.n) parts.push(s.n+' 項儲蓄／年金'+(s.tot?'，保額 <span class="num">'+hk(s.tot)+'</span>':'')+(prem?'<br>每年供款約 <span class="num">'+hk(prem)+'</span>':''));
+    if(has(c.mpf)) parts.push('強積金及退休資產 <span class="num">'+hk(mpf)+'</span>');
+    const r={cur:parts.length?parts.join('<br>'):(has(c.mpf)?'沒有保障':NA), tgt:tgt?'<span class="num">'+hk(tgt)+'</span>':'未提供退休目標'};
+    const have=s.tot+mpf;
+    if(tgt&&(s.n||has(c.mpf))){r.rate=ratio(have,tgt);r.gap=r.rate==='ok'?'已達退休目標。':'與退休目標相差約 '+hk(tgt-have)+'。可與顧問檢視供款安排。';}
+    else if(!s.n&&!has(c.mpf)){r.rate='na';r.gap='保單中沒有儲蓄或年金，亦未提供強積金資料，未能評估。';}
+    else {r.rate='na';r.gap='未提供退休目標，可與顧問一同訂立。';}
+    out.sav=r; }
+  // 財富增值／投資
+  { const s=sumRow('inv'); const inv=num(c.invest);
+    const parts=[]; if(s.n) parts.push(s.n+' 份投資相連保單'); if(has(c.invest)) parts.push('投資資產 <span class="num">'+hk(inv)+'</span>');
+    out.inv={cur:parts.length?parts.join('<br>'):NA, tgt:'按個人目標及風險承受能力', rate:'na',
+      gap:parts.length?'屬投資安排，回報不保證，需按風險承受能力定期檢視。':'未提供資料，未能評估。'}; }
+  // 應急儲備
+  { const liq=num(c.liquid), exp=num(c.expense), m=tv('emerMonths'), tgt=exp*m;
+    const r={cur:has(c.liquid)?'<span class="num">'+hk(liq)+'</span>':NA, tgt:exp?'<span class="num">'+hk(tgt)+'</span><br><span class="na">每月開支 '+m+' 個月</span>':m+' 個月開支（未填每月開支）'};
+    if(has(c.liquid)&&exp){r.rate=ratio(liq,tgt);r.gap=r.rate==='ok'?'已達參考目標。':'尚欠約 '+hk(tgt-liq)+'。建議保留約 '+m+' 個月開支作應急之用。';}
+    else {r.rate='na';r.gap='未提供流動資金或每月開支，未能評估。';}
+    out.emer=r; }
+  // 遺產／傳承
+  { const lifePols=S.policies.filter(p=>(p.items||[]).some(i=>i.type==='life'));
+    const withBen=lifePols.filter(p=>has(p.beneficiary)).length;
+    const will=c.will;
+    const parts=[]; parts.push('平安紙：'+(will==='yes'?'已訂立':will==='no'?'未訂立':'沒有提供資訊'));
+    if(lifePols.length) parts.push('人壽保單已列受益人：'+withBen+'／'+lifePols.length+' 份');
+    const r={cur:parts.join('<br>'), tgt:'已訂立平安紙，人壽保單已指定受益人'};
+    if(will==='yes'){r.rate=(!lifePols.length||withBen===lifePols.length)?'ok':'mid';}
+    else if(will==='no'){r.rate=withBen?'low':'none';}
+    else r.rate='na';
+    r.gap=r.rate==='ok'?'已有基本傳承安排。':r.rate==='na'?'未提供平安紙資料，未能評估。':'可考慮訂立平安紙'+(lifePols.length&&withBen<lifePols.length?'，並確認保單受益人':'')+'。';
+    out.estate=r; }
+  // 子女教育
+  { const kids=num(c.kids); const s=sumRow('edu'); const tgt=num(c.eduTarget);
+    if(!has(c.kids)||kids<=0){out.edu={cur:has(c.kids)?'沒有子女':NA,tgt:'—',rate:has(c.kids)?'notapp':'na',gap:has(c.kids)?'不適用。':'未提供子女資料。'};}
+    else{ const r={cur:s.n?s.n+' 項教育基金'+(s.tot?'，<span class="num">'+hk(s.tot)+'</span>':''):'沒有保障', tgt:tgt?'<span class="num">'+hk(tgt)+'</span>（'+kids+' 名子女）':'未提供教育目標'};
+      if(!s.n){r.rate='none';r.gap='保單中沒有教育基金。可按子女升學計劃考慮。';}
+      else if(!tgt){r.rate='na';r.gap='未提供教育目標，未能評估。';}
+      else {r.rate=ratio(s.tot,tgt);r.gap=r.rate==='ok'?'已達教育目標。':short(s.tot,tgt);}
+      out.edu=r; } }
+  // 旅遊
+  { const s=sumRow('travel');
+    if(c.travel!=='yes'){out.travel={cur:s.n?s.n+' 份旅遊保險':(c.travel==='no'?'不常外遊':NA),tgt:'—',rate:s.n?'ok':(c.travel==='no'?'notapp':'na'),gap:s.n?'已有旅遊保障。':(c.travel==='no'?'不適用。':'未提供外遊資料。')};}
+    else out.travel={cur:s.n?s.n+' 份旅遊保險':'沒有保障', tgt:'每次外遊有旅遊保險，或醫療保單包括海外保障', rate:s.n?'ok':'none',
+      gap:s.n?'已有旅遊保障。':'外遊前可考慮購買旅遊保險，或確認醫療保單是否包括海外保障。'}; }
+  // 顧問調整
+  ROWS.forEach(row=>{const a=S.adj[row.k]; if(!a) return; if(a.rate) {out[row.k].rate=a.rate; out[row.k].adj=true;} if(has(a.note)) {out[row.k].gap=esc(a.note); out[row.k].adj=true;}});
+  return out;
+}
+
+/* ---------- 渲染：保單列表 ---------- */
+function catChip(k){const t=T[k]||T.other;return '<span class="mk-chip mk-cat-'+t.cat+'"><span class="mk-dot"></span>'+t.l+'</span>';}
+function renderList(){
+  const n=S.policies.length;
+  $('#pcount').textContent=n?'共 '+n+' 份':'';
+  if(!n){$('#plist').innerHTML='<div class="empty">未有保單。上傳 PDF 或者撳「手動新增保單」。</div>';return;}
+  $('#plist').innerHTML='<div class="plist">'+S.policies.map(p=>{
+    const t=T[p.cat]||T.other, mi=mainItem(p);
+    return '<div class="pcard mk-cat-'+t.cat+'" style="--c:var(--mk-cat-'+t.cat+')">'+
+      (p.src==='pdf'&&!p.checked?'<span class="flag">PDF 自動讀取，請核對</span>':'')+
+      '<h3>'+(esc(p.plan)||'<span class="na">未填產品名稱</span>')+'</h3>'+
+      '<div class="co">'+(esc(p.company)||'未填保險公司')+'</div>'+
+      '<dl><dt>類別</dt><dd>'+catChip(p.cat)+'</dd>'+
+      '<dt>主要保額</dt><dd class="num">'+(mi?money(num(mi.amount),p.cur)+(UNIT[mi.type]||''):'—')+'</dd>'+
+      '<dt>保費</dt><dd>'+premText(p)+'</dd>'+
+      '<dt>保障項目</dt><dd>'+((p.items||[]).length)+' 項</dd></dl>'+
+      '<div class="btns"><button type="button" class="btn sm" onclick="editPolicy(\''+p.id+'\')">編輯／核對</button><button type="button" class="btn danger sm" onclick="delPolicy(\''+p.id+'\')">刪除</button></div></div>';
+  }).join('')+'</div>';
+}
+
+/* ---------- 渲染：缺口調整 ---------- */
+function renderAdj(){
+  const g=gaps();
+  $('#adjList').innerHTML=ROWS.map(r=>{
+    const a=S.adj[r.k]||{};
+    return '<div class="adj"><div class="rowname"><span class="mk-dot mk-cat-'+r.cat+'"></span>'+r.l+'</div>'+
+      '<select data-adj="'+r.k+'" data-f="rate" aria-label="'+r.l+' 評級"><option value="">自動（'+RATES[g[r.k].rate]+'）</option>'+
+      Object.keys(RATES).map(k=>'<option value="'+k+'"'+(a.rate===k?' selected':'')+'>'+RATES[k]+'</option>').join('')+'</select>'+
+      '<input class="wide" type="text" data-adj="'+r.k+'" data-f="note" placeholder="自訂「缺口及建議」（留空用自動文字）" value="'+esc(a.note||'')+'" aria-label="'+r.l+' 建議"></div>';
+  }).join('');
+  $('#adjList').querySelectorAll('[data-adj]').forEach(el=>{
+    el.addEventListener(el.tagName==='SELECT'?'change':'input',()=>{
+      const k=el.dataset.adj; S.adj[k]=S.adj[k]||{}; S.adj[k][el.dataset.f]=el.value; save();
+      if(el.tagName==='SELECT') renderAdj();
+    });
+  });
+}
+
+/* ---------- 渲染：報告 ---------- */
+function renderReport(){
+  const c=S.client, P=S.policies, g=gaps();
+  const yearly=P.reduce((a,p)=>a+annualPrem(p),0), inc=num(c.income);
+  const cos=new Set(P.map(p=>(p.company||'').trim()).filter(Boolean));
+  const anyUSD=P.some(p=>p.cur==='USD');
+  const d=new Date(), ds=d.getFullYear()+' 年 '+(d.getMonth()+1)+' 月 '+d.getDate()+' 日';
+  const who=[]; if(has(c.name)&&!readOnly) who.push('為 '+esc(c.name)+' 準備'); if(has(c.age)) who.push(esc(c.age)+' 歲'); if(inc) who.push('年收入 '+hk(inc));
+  const pname=p=>readOnly?'<span class="na">分享連結不包括姓名</span>':null;
+  let h='<div class="r-head"><div><h1>綜合保單檢視</h1><p>'+(who.length?who.join('｜')+'｜':'')+'檢視日期：'+ds+'</p></div>'+
+    '<p class="small">資料只來自客戶提供的保單文件；缺少的資料標示為「沒有提供資訊」</p></div>';
+  h+='<div class="stats">'+
+    '<div class="stat"><span>保單數目</span><b>'+P.length+'</b></div>'+
+    '<div class="stat"><span>保險公司</span><b>'+cos.size+'</b></div>'+
+    '<div class="stat"><span>每年保費合計</span><b>'+(yearly?hk(yearly):'—')+'</b></div>'+
+    '<div class="stat"><span>保費佔年收入</span><b>'+(yearly&&inc?(yearly/inc*100).toFixed(1)+'%':'—')+'</b></div></div>';
+  // 1. 現有產品
+  h+='<section class="r-sec" id="secPol"><h2><span class="n">1</span>現有產品基本資料</h2>';
+  if(!P.length) h+='<p class="muted">未有保單資料。</p>';
+  else h+='<table class="rt"><thead><tr><th style="width:13%">產品名稱</th><th style="width:7%">產品類別</th><th style="width:21%">保障內容（保額／終止日）</th><th style="width:12%">持有人／受保人／受益人</th><th>生效日期</th><th>保障年期</th><th style="width:9%">保費</th><th>保費到期日</th><th>供款年期</th><th>最後供款日期</th><th style="width:9%">主要保額</th></tr></thead><tbody>'+
+    P.map(p=>{
+      const t=T[p.cat]||T.other, mi=mainItem(p), its=p.items||[];
+      const cov=its.length?'<ul class="cov">'+its.map(i=>{const tt=T[i.type]||T.other;return '<li><span class="mk-dot mk-cat-'+tt.cat+'"></span>'+(esc(i.name)||tt.l)+'：'+(has(i.amount)?'<span class="num">'+money(num(i.amount),p.cur)+'</span>'+(UNIT[i.type]||''):'保額沒有提供資訊')+'<span class="na">｜'+(has(i.end)?(/^(至|終身|to|Whole)/i.test(i.end)?'':'至 ')+esc(i.end):'終止日沒有提供資訊')+'</span></li>';}).join('')+'</ul>':NA;
+      const ppl=readOnly?pname():['持有人','受保人','受益人'].map((l,ix)=>{const v=p[['holder','insured','beneficiary'][ix]];return l+'：'+(has(v)?esc(v):'<span class="na">沒有提供資訊</span>');}).join('<br>');
+      const f=v=>has(v)?esc(v):NA;
+      return '<tr><td class="catcell mk-cat-'+t.cat+'" data-l="產品名稱"><div class="pname"><b>'+(esc(p.plan)||'沒有提供資訊')+'</b><span>'+(esc(p.company)||'保險公司沒有提供資訊')+'</span></div></td>'+
+        '<td data-l="產品類別">'+catChip(p.cat)+'</td><td data-l="保障內容">'+cov+'</td><td data-l="持有人／受保人／受益人">'+ppl+'</td>'+
+        '<td data-l="生效日期">'+f(p.start)+'</td><td data-l="保障年期">'+f(p.term)+'</td><td data-l="保費">'+premText(p)+'</td>'+
+        '<td data-l="保費到期日">'+f(p.due)+'</td><td data-l="供款年期">'+f(p.payYears)+'</td><td data-l="最後供款日期">'+f(p.payEnd)+'</td>'+
+        '<td data-l="主要保額" class="num">'+(mi?money(num(mi.amount),p.cur)+(UNIT[mi.type]||'')+(p.cur==='USD'?'<br><span class="na">約 '+hk(toHK(mi.amount,p.cur))+'</span>':''):NA)+'</td></tr>';
+    }).join('')+'</tbody></table>';
+  h+='</section>';
+  // 2. 缺口
+  h+='<section class="r-sec" id="secGap"><h2><span class="n">2</span>保障缺口分析</h2>'+
+    '<div class="legend">評級：<span class="rate rt-none">沒有保障</span><span class="rate rt-low">非常低</span><span class="rate rt-mid">中等</span><span class="rate rt-ok">相對安全</span><span class="rate rt-na">未能評估</span><span>（未到目標一半為「非常低」；一半至未到目標為「中等」）</span></div>'+
+    '<table class="rt"><thead><tr><th style="width:17%">項目</th><th style="width:22%">現況</th><th style="width:20%">建議目標</th><th>缺口及建議</th><th style="width:10%">評級</th></tr></thead><tbody>'+
+    ROWS.map(r=>{const x=g[r.k];return '<tr><td class="catcell mk-cat-'+r.cat+'" data-l="項目"><span class="rowname"><span class="mk-dot"></span>'+r.l+'</span></td>'+
+      '<td data-l="現況">'+x.cur+'</td><td data-l="建議目標">'+x.tgt+'</td><td data-l="缺口及建議">'+x.gap+'</td>'+
+      '<td data-l="評級"><span class="rate rt-'+(x.rate==='notapp'?'na':x.rate)+'">'+RATES[x.rate]+'</span></td></tr>';}).join('')+
+    '</tbody></table>';
+  const notes=['參考目標為常用經驗法則：人壽為年收入 '+tv('lifeX')+' 倍加未償還貸款；危疾為年收入 '+tv('ciX')+' 倍'+(tv('ciExtra')?'加治療費預算':'')+'；意外為年收入 '+tv('accX')+' 倍；傷殘入息為月入 '+tv('diPct')+'%；應急儲備為 '+tv('emerMonths')+' 個月開支。實際需要因人而異。',
+    '「現況」只計算保單文件上列明的保額；癌症保障只保癌症，不計入危疾總額。'];
+  if(anyUSD) notes.push('外幣以 1 美元 = 7.8 港元折算。');
+  notes.push('已略去身份證及銀行戶口號碼等個人資料。');
+  h+='<ul class="notes" style="margin-top:8px">'+notes.map(n=>'<li>'+n+'</li>').join('')+'</ul></section>';
+  $('#report').innerHTML=h;
+  // 手機卡片版：每格內容包一層，等標籤同內容各佔一欄
+  $('#report').querySelectorAll('table.rt td').forEach(td=>{ const d=document.createElement('div'); while(td.firstChild) d.appendChild(td.firstChild); td.appendChild(d); });
+  // 保單少（3 份或以下）時兩部分可以印喺同一頁
+  $('#secGap').classList.toggle('pbreak', P.length>3);
+  $('#sharedNote').innerHTML=readOnly?'<p class="shared-note">這是分享的檢視副本，不包括姓名及保單號碼。在這裏修改的內容不會儲存。</p>':'';
+}
+
+function renderAll(){ $('#cbName').textContent=S.client.name||'未命名客戶'; renderList(); renderAdj(); if(curView()==='report') renderReport(); }
+
+/* ---------- 編輯保單 ---------- */
+const dlgPolicy=$('#dlgPolicy'), dlgImport=$('#dlgImport');
+$('#catSel').innerHTML=TYPES.map(t=>'<option value="'+t.k+'">'+t.l+'</option>').join('');
+$('#coList').innerHTML=COMPANIES.map(c=>'<option value="'+c[0]+'">').join('');
+function itemRow(i){
+  i=i||{type:$('#catSel').value||'life'};
+  const d=document.createElement('div'); d.className='item';
+  d.innerHTML='<label class="f">種類<select data-i="type">'+TYPES.map(t=>'<option value="'+t.k+'"'+(t.k===i.type?' selected':'')+'>'+t.l+'</option>').join('')+'</select></label>'+
+    '<label class="f wide">項目名稱<input type="text" data-i="name" value="'+esc(i.name)+'" placeholder="例如 基本計劃／附加危疾"></label>'+
+    '<label class="f">保額<input type="number" data-i="amount" inputmode="decimal" min="0" step="any" value="'+esc(i.amount)+'"></label>'+
+    '<label class="f">終止日<input type="text" data-i="end" value="'+esc(i.end)+'" placeholder="例如 2060-03-05"></label>'+
+    '<button type="button" class="btn danger x" aria-label="刪除此項" onclick="this.parentNode.remove()">✕</button>';
+  return d;
+}
+function addItemRow(i){ $('#items').appendChild(itemRow(i)); }
+function editPolicy(id){
+  if(readOnly){mkToast('分享副本不能修改');return;}
+  const p=id?S.policies.find(x=>x.id===id):{id:null,cur:'HKD',cat:'life',items:[]};
+  editing=id||null;
+  $('#dlgTitle').textContent=id?'編輯／核對保單':'新增保單';
+  const f=$('#policyForm');
+  ['company','plan','cat','number','holder','insured','beneficiary','cur','start','term','premium','freq','due','payYears','payEnd','note'].forEach(k=>{f.elements[k].value=p[k]==null?'':p[k];});
+  if(!f.elements.cat.value) f.elements.cat.value='other';
+  $('#items').innerHTML=''; (p.items&&p.items.length?p.items:[{type:p.cat||'life',name:'基本計劃'}]).forEach(addItemRow);
+  $('#rawWrap').hidden=!p.raw; $('#rawTxt').textContent=p.raw||'';
+  dlgPolicy.showModal();
+}
+$('#policyForm').addEventListener('submit',e=>{
+  const f=e.target, p=editing?S.policies.find(x=>x.id===editing):{id:uid(),src:'manual'};
+  ['company','plan','cat','number','holder','insured','beneficiary','cur','start','term','premium','freq','due','payYears','payEnd','note'].forEach(k=>{p[k]=f.elements[k].value.trim();});
+  p.number=maskId(p.number);
+  p.items=[...document.querySelectorAll('#items .item')].map(d=>{const o={};d.querySelectorAll('[data-i]').forEach(el=>o[el.dataset.i]=el.value.trim());return o;}).filter(o=>has(o.name)||has(o.amount));
+  p.checked=true;
+  if(!editing) S.policies.push(p);
+  changed();
+});
+function delPolicy(id){
+  const p=S.policies.find(x=>x.id===id);
+  if(!confirm('刪除「'+((p&&p.plan)||'這份保單')+'」？')) return;
+  S.policies=S.policies.filter(x=>x.id!==id); changed();
+}
+
+/* ---------- 匯入／匯出 ---------- */
+function exportData(){
+  const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
+  const d=new Date(); a.download='保單檢視-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+}
+function openImport(){ if(readOnly){mkToast('分享副本不能修改');return;} $('#importText').value='';$('#importFile').value='';$('#importStatus').textContent='';dlgImport.showModal(); }
+$('#importFile').addEventListener('change',async e=>{const f=e.target.files[0]; if(f) $('#importText').value=await f.text();});
+function normPolicy(p){
+  const o={id:uid(),src:'import',checked:false};
+  ['company','plan','cat','number','holder','insured','beneficiary','cur','start','term','premium','freq','due','payYears','payEnd','note'].forEach(k=>{if(p[k]!=null) o[k]=String(p[k]);});
+  if(!T[o.cat]) o.cat='other'; if(o.cur!=='USD') o.cur='HKD';
+  if(o.premium) o.premium=String(num(o.premium));
+  o.number=maskId(o.number||'');
+  o.items=(Array.isArray(p.items)?p.items:[]).map(i=>({type:T[i.type]?i.type:'other',name:String(i.name||''),amount:has(i.amount)?String(num(i.amount)):'',end:String(i.end||'')}));
+  return o;
+}
+function doImport(){
+  let j; try{ j=JSON.parse($('#importText').value.trim().replace(/^```(json)?|```$/g,'')); }catch(e){ $('#importStatus').textContent='讀唔到：格式唔係 JSON。'; return; }
+  const pols=Array.isArray(j)?j:(j.policies||[]);
+  if(!Array.isArray(pols)){ $('#importStatus').textContent='搵唔到 policies。'; return; }
+  if($('#importReplace').checked){ S=blank(S.id); if(j.client) S.client=Object.assign({},j.client); if(j.targets) S.targets=Object.assign({...DEF_T},j.targets); if(j.adj) S.adj=j.adj; }
+  else if(j.client){ Object.keys(j.client).forEach(k=>{ if(!has(S.client[k])&&has(j.client[k])) S.client[k]=j.client[k]; }); }
+  pols.forEach(p=>S.policies.push(normPolicy(p)));
+  fillForms(); changed(); dlgImport.close(); mkToast('已匯入 '+pols.length+' 份保單');
+}
+
+/* ---------- 分享 ---------- */
+async function packShare(){
+  const pub={v:1, c:{...S.client}, t:S.targets, a:S.adj, p:S.policies.map(p=>{const o={...p}; delete o.number; delete o.holder; delete o.insured; delete o.beneficiary; delete o.raw; delete o.id; delete o.src; delete o.checked; return o;})};
+  delete pub.c.name;
+  const json=JSON.stringify(pub); const bytes=new TextEncoder().encode(json);
+  let tag='j', out=bytes;
+  if(window.CompressionStream){ try{ const cs=new Blob([bytes]).stream().pipeThrough(new CompressionStream('deflate-raw')); out=new Uint8Array(await new Response(cs).arrayBuffer()); tag='z'; }catch(e){ out=bytes; tag='j'; } }
+  let bin=''; out.forEach(b=>bin+=String.fromCharCode(b));
+  return tag+btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+async function unpackShare(s){
+  const tag=s[0], b64=s.slice(1).replace(/-/g,'+').replace(/_/g,'/');
+  const bin=atob(b64), bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  let txt;
+  if(tag==='z'){ const ds=new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')); txt=await new Response(ds).text(); }
+  else txt=new TextDecoder().decode(bytes);
+  const j=JSON.parse(txt);
+  return {v:1, client:j.c||{}, targets:Object.assign({...DEF_T},j.t||{}), adj:j.a||{}, policies:(j.p||[]).map(p=>Object.assign({id:uid(),checked:true},p))};
+}
+async function shareScheme(){
+  if(!S.policies.length){ mkToast('未有保單，加咗保單先分享'); return; }
+  const code=await packShare();
+  mkShare(location.origin+location.pathname+'#s='+code);
+}
+
+/* ---------- PDF 讀取（瀏覽器本機，用 pdf.js）---------- */
+function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s);});}
+async function ensurePdfJs(){
+  if(window.pdfjsLib) return;
+  await loadScript(PDFJS+'pdf.min.js');
+  pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';
+}
+async function pdfToText(file){
+  const doc=await pdfjsLib.getDocument({data:await file.arrayBuffer(), cMapUrl:PDFJS+'cmaps/', cMapPacked:true}).promise;
+  const out=[];
+  for(let n=1;n<=Math.min(doc.numPages,40);n++){
+    const tc=await (await doc.getPage(n)).getTextContent();
+    const its=tc.items.filter(it=>it.str&&it.str.trim()).map(it=>({x:it.transform[4],y:it.transform[5],w:it.width||0,h:Math.abs(it.transform[3])||it.height||10,s:it.str}));
+    its.sort((a,b)=>b.y-a.y||a.x-b.x);
+    const lines=[];
+    its.forEach(it=>{ const L=lines.find(l=>Math.abs(l.y-it.y)<it.h*0.5); if(L) L.a.push(it); else lines.push({y:it.y,a:[it]}); });
+    lines.sort((a,b)=>b.y-a.y).forEach(l=>{
+      l.a.sort((a,b)=>a.x-b.x); let str='', end=null;
+      l.a.forEach(it=>{ if(end!==null){ const gap=it.x-end; if(gap>it.h*0.3) str+=gap>it.h*2?'   ':' '; } str+=it.s; end=it.x+it.w; });
+      out.push(str);
+    });
+    out.push('');
+  }
+  // NFKC：將康熙部首（例如「⽂」）、全形字、連字（ﬁ）轉返普通字
+  return out.join('\n').normalize('NFKC');
+}
+/* 略去身份證及銀行戶口號碼 */
+function maskId(t){
+  return String(t||'')
+    .replace(/\b[A-Z]{1,2}\s?\d{6}\s?[\(（]?\s?[0-9A]\s?[\)）]?/g,'[已略去身份證號碼]')
+    .replace(/((?:銀行)?(?:戶口|賬戶|帳戶|賬號|帳號)(?:號碼)?|Account (?:No\.?|Number))([\s:：]*)([\d][\d\- ]{6,}\d)/gi,'$1$2[已略去戶口號碼]');
+}
+/* 欄位：[中文標籤, 英文標籤]；只認「標籤：值」（有冒號），表格另外處理 */
+const FIELDS={
+  number:['保單號碼|保單編號','Policy (?:No\\.?|Number)'],
+  plan:['計劃名稱|產品名稱|基本計劃名稱','Plan Name|Product Name'],
+  holder:['保單持有人|保單權益人|持有人','Policy ?(?:Owner|Holder)'],
+  insured:['受保人','Life Insured|Insured Person|Insured'],
+  beneficiary:['受益人','Beneficiar(?:y|ies)'],
+  start:['生效日期|保單日期|保單生效日|簽發日期','Policy Date|Effective Date|Issue Date|Commencement Date'],
+  term:['保障年期|保障期|保單年期','Benefit Term|Coverage Term|Policy Term'],
+  payYears:['繳費年期|供款年期|保費繳付期|保費供款期','Premium Payment (?:Term|Period)'],
+  payEnd:['最後供款日期|最後繳費日期|保費終止日期','Premium (?:Expiry|Cessation|End) Date'],
+  due:['下次保費到期日|保費到期日','(?:Next )?Premium Due Date'],
+};
+const OTHER_LABELS='身份證號碼|身份證|證件號碼|貨幣|Currency|繳費方式|繳費模式|Payment Mode|年齡|Age|性別|Sex|Gender|出生日期|Date of Birth|地址|Address|電話|保額|Sum Assured';
+const ALL_LABELS=Object.values(FIELDS).map(f=>f[0]+'|'+f[1]).join('|')+'|'+OTHER_LABELS;
+function field(t,k){
+  const [zh,en]=FIELDS[k];
+  const m=t.match(new RegExp('(?:(?:'+zh+')(?:\\s*(?:'+en+'))?|(?:'+en+'))\\s*[:：]\\s*([^\\n]{1,80})','i'));
+  if(!m) return '';
+  return m[1].split(new RegExp('\\s*(?:'+ALL_LABELS+')','i'))[0].replace(/\s{2,}.*/,'').trim();
+}
+const MONEY=/(?:HK\$|US\$|港元|美元|港幣|HKD|USD|\$)\s?(\d[\d,]*(?:\.\d+)?)|(\d{1,3}(?:,\d{3})+(?:\.\d+)?)/g;
+function moneys(line){ return [...line.matchAll(MONEY)].map(m=>num(m[1]||m[2])).filter(n=>n>0); }
+function guessCat(s){
+  const rules=[['cancer',/癌症|Cancer/i],['ci',/危疾|嚴重疾病|Critical Illness/i],['cash',/住院現金|Hospital (?:Cash|Income)/i],['med',/醫療|住院|自願醫保|VHIS|Medical|Hospital/i],['acc',/意外|Accident/i],['di',/入息保障|傷殘入息|Income Protect|Disability Income/i],['inv',/投資相連|Investment[- ]Linked|ILAS/i],['ann',/年金|Annuity/i],['travel',/旅遊|Travel/i],['edu',/教育/],['sav',/儲蓄|Saving|財富|傳承|Wealth|分紅/i],['life',/人壽|壽險|定期|身故|Whole Life|Term Life|Life Plan|Protector/i]];
+  for(const [k,re] of rules) if(re.test(s)) return k;
+  return '';
+}
+function parsePolicy(text,fname){
+  const t=maskId(text), lines=t.split('\n'), p={id:uid(),src:'pdf',checked:false,cur:'HKD',raw:t.slice(0,20000)};
+  let best=null,bn=0; COMPANIES.forEach(([n,re])=>{const c=(t.match(re)||[]).length;if(c>bn){bn=c;best=n;}}); if(best) p.company=best;
+  Object.keys(FIELDS).forEach(k=>{ const v=field(t,k); if(v) p[k]=v; });
+  if(p.number) p.number=p.number.replace(/\s+/g,'');
+  const usd=(t.match(/美元|US\$|USD/g)||[]).length, hkd=(t.match(/港元|港幣|HK\$|HKD/g)||[]).length; if(usd>hkd) p.cur='USD';
+  if(/月繳|每月繳|Monthly/i.test(t)) p.freq='m'; else if(/季繳|每季|Quarterly/i.test(t)) p.freq='q'; else if(/半年繳|Semi-?annual/i.test(t)) p.freq='h'; else if(/整付|躉繳|Single Premium/i.test(t)) p.freq='s'; else if(/年繳|每年繳|Annual(?:ly)?\b|Yearly/i.test(t)) p.freq='y';
+  // 表格式保障詳情：每行「項目名稱 … 保額 … 年期 … 保費」
+  const items=[]; let prem=0, premRows=0;
+  lines.forEach(l=>{
+    const isRow=/^(?:基本計劃|附加契約|附加保障|附約|Basic Plan|Rider|Supplementary)/i.test(l.trim());
+    if(!isRow) return;
+    const ms=moneys(l); if(!ms.length) return;
+    const name=l.replace(/^(?:基本計劃|附加契約|附加保障|附約|Basic Plan|Rider|Supplementary)\s*[:：]?\s*/i,'').split(/\s*(?:HK\$|US\$|港元|美元|港幣|HKD|USD|\$|\d{1,3},\d{3})/)[0].trim();
+    const endM=l.match(/(終身|至\s?\d{2,3}\s?歲|Whole ?Life|to Age \d{2,3})/i), yrs=l.match(/(\d{1,2})\s?(?:年|years?)(?!期)/i);
+    items.push({type:guessCat(name)||guessCat(l)||'other', name:name, amount:String(ms[0]), end:endM?endM[1].replace(/\s/g,''):'', basic:/^(?:基本|Basic)/i.test(l.trim()), yrs:yrs?yrs[1]+' 年':''});
+    if(ms.length>1){ prem+=ms[ms.length-1]; premRows++; }
+  });
+  if(items.length){
+    const b=items.find(i=>i.basic)||items[0];
+    if(!p.plan) p.plan=b.name;
+    if(!p.term&&b.end) p.term=b.end;
+    if(!p.payYears&&b.yrs) p.payYears=b.yrs;
+    if(premRows) p.premium=String(Math.round(prem*100)/100);
+    p.items=items.map(({type,name,amount,end})=>({type,name,amount,end}));
+  }
+  if(!p.premium){ const m=t.match(/(?:每年保費|年繳保費|每月保費|月繳保費|總保費|保費總額|應繳保費|Annual Premium|Modal Premium|Total Premium|Premium Amount)\s*[:：]?\s*([^\n]{0,40})/i); if(m){ const ms=moneys(m[1]); if(ms.length) p.premium=String(ms[0]); } }
+  if(p.plan) p.plan=p.plan.split(/\s*(?:HK\$|US\$|港元|美元|\d{1,3},\d{3})/)[0].trim();
+  p.cat=guessCat(p.plan||'')||(items[0]&&items[0].type)||guessCat(t)||'other';
+  if(!p.items){
+    const m=t.match(/(?:基本保額|投保額|保障額|保額|名義金額|基本金額|Sum Assured|Sum Insured|Face Amount|Notional Amount)\s*[:：]?\s*([^\n]{0,40})/i);
+    const ms=m?moneys(m[1]):[];
+    p.items=[{type:p.cat,name:p.plan||'基本計劃',amount:ms.length?String(ms[0]):'',end:''}];
+  }
+  if(!p.plan) p.note='由 '+fname+' 讀取';
+  return p;
+}
+async function handlePdfs(files){
+  const st=$('#pdfStatus'); files=[...files].filter(f=>/\.pdf$/i.test(f.name)||f.type==='application/pdf');
+  if(!files.length) return;
+  if(readOnly){mkToast('分享副本不能修改');return;}
+  st.textContent='載入 PDF 讀取器…';
+  try{ await ensurePdfJs(); }catch(e){ st.textContent='載入 PDF 讀取器失敗，請檢查網絡，或者手動輸入。'; return; }
+  let ok=0, scan=[];
+  for(const f of files){
+    st.textContent='讀取緊：'+f.name+'…';
+    try{
+      const txt=await pdfToText(f);
+      if(txt.replace(/\s/g,'').length<40){ scan.push(f.name); S.policies.push({id:uid(),src:'pdf',checked:false,cur:'HKD',cat:'other',note:'掃描版 PDF，未能讀取文字：'+f.name,items:[]}); continue; }
+      S.policies.push(parsePolicy(txt,f.name)); ok++;
+    }catch(e){ scan.push(f.name+'（無法開啟）'); }
+  }
+  changed();
+  st.innerHTML=(ok?'已讀取 '+ok+' 份，請逐份撳「編輯／核對」檢查。':'')+(scan.length?'<br><span style="color:var(--mk-warn)">以下檔案讀唔到文字（可能係掃描版），已加入空白保單，請手動輸入：'+scan.map(esc).join('、')+'</span>':'');
+  $('#pdfInput').value='';
+}
+$('#pdfInput').addEventListener('change',e=>handlePdfs(e.target.files));
+const drop=$('#drop');
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('drag');}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('drag');}));
+drop.addEventListener('drop',e=>handlePdfs(e.dataTransfer.files));
+
+/* ---------- 開始 ---------- */
+(async function init(){
+  const m=location.hash.match(/s=([A-Za-z0-9_\-]+)/);
+  if(m){ try{ S=await unpackShare(m[1]); readOnly=true; }catch(e){ load(); } } else load();
+  bindForms(); fillForms(); renderAll();
+  if(readOnly){ document.querySelectorAll('.mk-tab').forEach(b=>{ if(b.dataset.view!=='report') b.hidden=true; }); showView('report'); }
+  else { showView('clients'); syncList(); }
+})();
+</script>
+
+<!-- MKPA 列印保護（由 _standard/snippets.html 複製）：iPhone 主畫面 app 模式、WhatsApp／IG／Facebook／微信等 app 內置瀏覽器唔支援列印，撳「列印」時改為提示用 Safari／Chrome 開 -->
+<script>
+(function(){
+  var ua=navigator.userAgent||"";
+  function blocked(){
+    var inApp=/FBAN|FBAV|FB_IAB|Instagram|Line\/|WhatsApp|MicroMessenger|WeChat|Messenger|Threads|Snapchat|TikTok|BytedanceWebview/i.test(ua);
+    var standalone=window.navigator.standalone===true||(window.matchMedia&&matchMedia("(display-mode: standalone)").matches&&/iPhone|iPad|iPod/i.test(ua));
+    return inApp||standalone;
+  }
+  function help(){
+    var old=document.querySelector(".mk-printhelp"); if(old) old.remove();
+    var d=document.createElement("div"); d.className="mk-printhelp"; d.setAttribute("role","dialog"); d.setAttribute("aria-label","列印提示");
+    d.innerHTML='<p><b>此畫面不支援列印</b>從主畫面圖示或 WhatsApp、IG 等應用程式開啟時，手機無法列印。請按「複製連結」，貼到 Safari 或 Chrome 開啟，再按「列印 / 存 PDF」。</p><div><button type="button" class="mk-printhelp-copy">複製連結</button><button type="button" class="mk-printhelp-close">知道了</button></div>';
+    document.body.appendChild(d);
+    d.querySelector(".mk-printhelp-close").onclick=function(){d.remove();};
+    d.querySelector(".mk-printhelp-copy").onclick=function(){
+      var b=this,u=location.href,ok=function(){b.textContent="已複製";};
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(u).then(ok,function(){prompt("請複製這條連結：",u);});}else{prompt("請複製這條連結：",u);}
+    };
+  }
+  window.mkPrintBlocked=blocked; window.mkPrintHelp=help;
+  document.addEventListener("click",function(e){
+    var t=e.target&&e.target.closest&&e.target.closest(".mk-print-btn");
+    if(!t||!blocked()) return;
+    e.preventDefault(); e.stopImmediatePropagation(); help();
+  },true);
+})();
+</script>
+<!-- /MKPA 列印保護 -->
+</body>
+</html>
