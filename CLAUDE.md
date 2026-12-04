@@ -37,7 +37,7 @@ MKPA 工具之一。呢個 repo 只放呢一個工具，獨立部署去 Netlify�
 ## 呢個工具嘅特別嘢
 
 - **顧問自用嘅客戶系統**（有客人資料）：頁面 `noindex`，`tools.json` 設 `show: false`（主頁唔顯示）。三個分頁：「客戶」（搜尋、新增、列表）→「輸入資料」（客戶資料、保單、缺口調整）→「檢視報告」。
-- **Repo 名用底線 `policy_summary`**：用家指定，同標準「英文細楷加連字號」唔同，唔好改名（改名會斷 Netlify 連接）。Netlify 網址名用 `policy-summary`（Netlify 唔接受底線）。
+- **Repo 名用底線 `policy_summary`**：用家指定，同標準「英文細楷加連字號」唔同，唔好改名（改名會斷 Netlify 連接）。Netlify site 名係 `summaryrep`（https://summaryrep.netlify.app/）。
 - **檔案結構**：單一靜態檔案 `index.html`，唔使 build；`apps-script/Code.gs` 係放喺用家 Google Sheet 入面嘅接駁器（Netlify 會一齊發布，工具「複製接駁器代碼」掣會讀呢個檔）。
 - **儲存**：
   - 本機：`localStorage` `mkpa-policy-summary-v2`（全部客戶），`mkpa-policy-summary-remote`（接駁器網址同密碼）。
