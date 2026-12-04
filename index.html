@@ -963,7 +963,7 @@ function renderReport(){
   $('#report').querySelectorAll('table.rt td').forEach(td=>{ const d=document.createElement('div'); while(td.firstChild) d.appendChild(td.firstChild); td.appendChild(d); });
   // 保單少（3 份或以下）時兩部分可以印喺同一頁
   $('#secGap').classList.toggle('pbreak', P.length>3);
-  $('#sharedNote').innerHTML=readOnly?'<p class="shared-note">這是分享的檢視副本，不包括姓名及保單號碼。在這裏修改的內容不會儲存。</p>':'';
+  $('#sharedNote').innerHTML=readOnly?'<p class="shared-note">這是分享的檢視副本（只供閱覽），不包括姓名及保單號碼。</p>':'';
 }
 
 function renderAll(){ $('#cbName').textContent=S.client.name||'未命名客戶'; renderList(); renderAdj(); if(curView()==='report') renderReport(); }
@@ -1190,7 +1190,7 @@ drop.addEventListener('drop',e=>handlePdfs(e.dataTransfer.files));
   const m=location.hash.match(/s=([A-Za-z0-9_\-]+)/);
   if(m){ try{ S=await unpackShare(m[1]); readOnly=true; }catch(e){ load(); } } else load();
   bindForms(); fillForms(); renderAll();
-  if(readOnly){ document.querySelectorAll('.mk-tab').forEach(b=>{ if(b.dataset.view!=='report') b.hidden=true; }); showView('report'); }
+  if(readOnly){ document.querySelectorAll('.mk-tab').forEach(b=>{ if(b.dataset.view!=='report') b.style.display='none'; }); showView('report'); }
   else { showView('clients'); syncList(); }
 })();
 </script>
