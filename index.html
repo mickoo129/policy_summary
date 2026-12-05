@@ -198,7 +198,17 @@ dialog::backdrop{background:rgba(29,43,42,.45)}
 .items .item:first-child{background:#fff;border-color:var(--mk-brand-line)}
 .item .x{min-height:42px;width:40px;padding:0;border-radius:8px}
 @media (max-width:760px){.item{grid-template-columns:1fr 1fr}.item .wide{grid-column:1/-1}.item .x{grid-column:2;justify-self:end}}
-.rawtxt{white-space:pre-wrap;max-height:260px;overflow:auto;font-size:12.5px;background:var(--mk-bg);border:1px solid var(--mk-line);border-radius:8px;padding:10px;margin:8px 0 0}
+.rawtxt{max-height:220px;overflow:auto;font-size:13px;background:var(--mk-bg);border:1px solid var(--mk-line);border-radius:8px;padding:6px;margin:8px 0 0}
+.rawtxt .rl{padding:3px 6px;border-radius:6px;cursor:pointer;white-space:pre-wrap;word-break:break-word;min-height:1.4em}
+.rawtxt .rl:hover{background:#fff}.rawtxt .rl.on{background:var(--mk-brand-soft);outline:1px solid var(--mk-brand-line)}
+.rawbox{margin:0 0 12px;padding-top:0;border-top:0}
+.fillbar{position:sticky;top:0;display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px;margin-top:8px;background:#fff;border:1px solid var(--mk-line);border-radius:8px}
+.fillbar .pick{flex:1 1 200px;min-width:0;font-size:13.5px;color:var(--mk-muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fillbar .pick b{color:var(--mk-ink)}
+.fb-btns{display:flex;flex-wrap:wrap;gap:6px}
+.fb-btns select{min-height:36px;width:auto;font-size:14px;padding:4px 8px}
+.flash{animation:flash 1.2s}
+@keyframes flash{0%{background:var(--mk-brand-soft)}100%{background:#fff}}
 .adj{display:grid;grid-template-columns:200px 180px 1fr;gap:8px 12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--mk-line)}
 .adj:last-child{border-bottom:0}
 @media (max-width:760px){.adj{grid-template-columns:1fr 1fr}.adj .wide{grid-column:1/-1}}
@@ -414,7 +424,7 @@ td.catcell{border-left:4px solid var(--c)}
     <div class="card">
       <div class="card-head">
         <div><h2>客戶</h2><p class="small muted" style="margin:2px 0 0">將不同公司、不同計劃的保單整合成一份報告。揀客戶 → 更新資料或保單 → 出檢視報告。</p></div>
-        <div class="btns"><button type="button" class="btn primary" onclick="newClient()">＋ 新增客戶</button><button type="button" class="btn ghost" onclick="openSettings()">Google Sheet 設定</button><button type="button" class="btn ghost" onclick="openLockSettings()" id="lockBtn">本機密碼鎖</button><button type="button" class="btn ghost" onclick="lockNow()" data-lockon hidden>上鎖</button></div>
+        <div class="btns"><button type="button" class="btn primary" onclick="newClient()">＋ 新增客戶</button><button type="button" class="btn ghost" onclick="openSettings()">Google Sheet 設定</button><button type="button" class="btn ghost" onclick="openRules()">PDF 學習紀錄</button><button type="button" class="btn ghost" onclick="openLockSettings()" id="lockBtn">本機密碼鎖</button><button type="button" class="btn ghost" onclick="lockNow()" data-lockon hidden>上鎖</button></div>
       </div>
       <div class="syncline" id="connLine"></div>
       <input type="search" id="q" placeholder="搜尋客戶稱呼或保險公司" aria-label="搜尋客戶" style="margin-top:12px">
@@ -534,6 +544,13 @@ td.catcell{border-left:4px solid var(--c)}
     <div class="dlg-head"><h2 id="dlgTitle" style="font-size:18px">保單資料</h2><button type="button" class="btn ghost sm" onclick="dlgPolicy.close()">關閉</button></div>
     <div class="dlg-body">
       <p class="small muted" style="margin:0 0 10px">只填保單文件上有的資料；冇嘅留空，報告會顯示「—」。唔好填身份證或銀行戶口號碼。</p>
+      <details class="more rawbox" id="rawWrap" hidden><summary>PDF 原文：撳一行字（或者圈住一段），再揀填入邊格</summary>
+        <div class="fillbar" id="fillBar"><span class="pick" id="pickTxt">未揀字</span>
+          <span class="fb-btns"><button type="button" class="btn sm" data-fill="plan">計劃名</button><button type="button" class="btn sm" data-fill="amount0">保額</button><button type="button" class="btn sm" data-fill="premium">保費</button><button type="button" class="btn sm" data-fill="start">生效日期</button>
+          <select id="fillMore" aria-label="填入其他欄位"><option value="">其他欄位…</option><option value="company">保險公司</option><option value="number">保單號碼</option><option value="term">保障年期</option><option value="payYears">供款年期</option><option value="payEnd">最後供款日期</option><option value="holder">持有人</option><option value="insured">受保人</option><option value="beneficiary">受益人</option><option value="dob">受保人出生日期</option><option value="due">保費到期日</option><option value="cashValue">保證現金價值</option><option value="bonus">非保證紅利</option><option value="mv">戶口價值／市值</option><option value="deduct">自付費</option><option value="end0">基本計劃終止日</option></select></span></div>
+        <div class="rawtxt" id="rawTxt"></div>
+        <p class="small muted" style="margin:6px 0 0">身份證及戶口號碼已略去。你改正過嘅資料，工具會記住呢間公司嘅寫法，下次自動讀。</p>
+      </details>
       <div class="grid">
         <label class="f"><span data-lab="company">保險公司</span><input type="text" name="company" list="coList" autocomplete="off"></label>
         <label class="f"><span data-lab="plan">產品名稱</span><input type="text" name="plan" autocomplete="off"></label>
@@ -573,7 +590,6 @@ td.catcell{border-left:4px solid var(--c)}
       <button type="button" class="btn sm" style="margin-top:10px" onclick="addItemRow({type:'other'})">＋ 加附加保障</button>
       </div>
       <label class="f" style="margin-top:14px">備註<input type="text" name="note" autocomplete="off"></label>
-      <details class="more" id="rawWrap" hidden><summary>PDF 讀到的文字（核對用，身份證及戶口號碼已略去）</summary><div class="rawtxt" id="rawTxt"></div></details>
     </div>
     <div class="dlg-foot"><button type="button" class="btn ghost" onclick="dlgPolicy.close()">取消</button><button type="submit" class="btn primary" value="save">儲存</button></div>
   </form>
@@ -618,6 +634,13 @@ td.catcell{border-left:4px solid var(--c)}
   </div>
   <div class="dlg-foot" id="lockFootOff"><button type="button" class="btn ghost" onclick="dlgLock.close()">取消</button><button type="button" class="btn primary" onclick="doEnableLock()">開啟密碼鎖</button></div>
   <div class="dlg-foot" id="lockFootOn" hidden><button type="button" class="btn danger" onclick="doDisableLock()">關閉密碼鎖</button><button type="button" class="btn" onclick="doChangePin()">改 PIN</button><button type="button" class="btn primary" onclick="lockNow()">立即上鎖</button></div>
+</dialog>
+
+<!-- PDF 學習紀錄 -->
+<dialog id="dlgRules" aria-label="PDF 學習紀錄">
+  <div class="dlg-head"><h2 style="font-size:18px">PDF 學習紀錄</h2><button type="button" class="btn ghost sm" onclick="dlgRules.close()">關閉</button></div>
+  <div class="dlg-body"><p class="small muted" style="margin:0 0 10px">你核對 PDF 時改正過嘅寫法。下次上傳同一間公司嘅保單，會先用呢度嘅寫法讀。記錯咗可以刪走。</p><div id="rulesList"></div></div>
+  <div class="dlg-foot"><button type="button" class="btn primary" onclick="dlgRules.close()">完成</button></div>
 </dialog>
 
 <!-- Google Sheet 設定 -->
@@ -816,7 +839,7 @@ async function api(action, extra, cfg, keep){
   if(!j.ok) throw new Error(j.error||'接駁器出錯');
   return j;
 }
-function clean(c){ const o=JSON.parse(JSON.stringify(c)); (o.policies||[]).forEach(p=>delete p.raw); return o; }
+function clean(c){ const o=JSON.parse(JSON.stringify(c)); (o.policies||[]).forEach(p=>{ delete p.raw; delete p.parsed; }); return o; }
 function setSync(cls,msg){ const el=$('#syncLine'); if(el){el.className='syncline '+(cls||'');el.textContent=msg;} }
 function schedulePush(){ if(!remoteCfg()) return; clearTimeout(pushTimer); pushTimer=setTimeout(()=>flushDirty(),1500); }
 /* 未上 Sheet 嘅客戶記喺 DB.dirty（重開頁面都記得）；失敗會自動再試（10 秒、30 秒、1 分鐘，之後每 2 分鐘），網絡恢復、轉 app、熄頁面前都會試 */
@@ -847,7 +870,7 @@ async function syncList(){
   const line=$('#connLine'), cfg=remoteCfg();
   if(!cfg){ line.className='syncline warn'; line.textContent='未接駁 Google Sheet：客戶資料只存在這部裝置。撳「Google Sheet 設定」接駁。'; RLIST=null; renderClients(); return; }
   line.className='syncline'; line.textContent='讀取緊 Google Sheet…';
-  try{ RLIST=(await api('list')).clients||[]; line.className='syncline ok'; line.textContent='已接駁 Google Sheet（共 '+RLIST.length+' 位客戶）'; setTimeout(()=>flushDirty(),0); }
+  try{ RLIST=((await api('list')).clients||[]).filter(r=>!String(r.id).startsWith('__')); line.className='syncline ok'; line.textContent='已接駁 Google Sheet（共 '+RLIST.length+' 位客戶）'; setTimeout(()=>flushDirty(),0); pullRules(); }
   catch(e){ line.className='syncline err'; line.textContent='讀取 Google Sheet 失敗：'+e.message+'。暫時顯示這部裝置的資料。'; RLIST=null; }
   renderClients();
 }
@@ -980,11 +1003,21 @@ function forgotPin(){
   location.reload();
 }
 
+/* ---------- PDF 學習紀錄管理 ---------- */
+const dlgRules=$('#dlgRules');
+const FIELD_NAME={plan:'計劃名',number:'保單號碼',holder:'持有人',insured:'受保人',beneficiary:'受益人',start:'生效日期',term:'保障年期',payYears:'供款年期',payEnd:'最後供款日期',due:'保費到期日',dob:'出生日期',premium:'保費',cashValue:'保證現金價值',bonus:'非保證紅利',mv:'戶口價值／市值',deduct:'自付費',amount0:'基本計劃保額',cat:'產品類別'};
+function openRules(){ renderRules(); dlgRules.showModal(); }
+function renderRules(){
+  const R=(DB.rules||[]).slice().sort((a,b)=>a.co.localeCompare(b.co)||String(a.field).localeCompare(b.field));
+  $('#rulesList').innerHTML=R.length?'<table class="rt"><thead><tr><th>公司</th><th>欄位</th><th>寫法</th><th></th></tr></thead><tbody>'+R.map((r,i)=>'<tr><td data-l="公司">'+esc(r.co)+'</td><td data-l="欄位">'+esc(FIELD_NAME[r.field]||r.field)+'</td><td data-l="寫法">'+(r.field==='cat'?'「'+esc(r.key)+'」→ '+esc((T[r.value]||{}).l||r.value):'標題「'+esc(r.label)+'」後面')+'</td><td><button type="button" class="btn danger sm" data-del="'+i+'">刪除</button></td></tr>').join('')+'</tbody></table>':'<div class="empty">未有學到嘅寫法。核對 PDF 保單時改正資料，就會自動記低。</div>';
+  $('#rulesList').querySelectorAll('[data-del]').forEach(b=>b.addEventListener('click',()=>{ const r=R[+b.dataset.del]; DB.rules=(DB.rules||[]).filter(x=>x!==r); persist(); pushRules(); renderRules(); }));
+}
+
 /* ---------- 客戶 ---------- */
 function renderClients(){
   const q=($('#q').value||'').trim().toLowerCase(), map={};
   Object.values(DB.clients).forEach(c=>{ map[c.id]=Object.assign(summary(c),{local:true}); });
-  (RLIST||[]).forEach(r=>{ const l=map[r.id]; map[r.id]=Object.assign({},r,{local:!!l, newerLocal:l&&l.updatedAt>(+r.updatedAt||0), remote:true}); if(l&&l.updatedAt>(+r.updatedAt||0)) Object.assign(map[r.id],{name:l.name,age:l.age,policies:l.policies,companies:l.companies,premium:l.premium,updatedAt:l.updatedAt}); });
+  (RLIST||[]).filter(r=>!String(r.id).startsWith('__')).forEach(r=>{ const l=map[r.id]; map[r.id]=Object.assign({},r,{local:!!l, newerLocal:l&&l.updatedAt>(+r.updatedAt||0), remote:true}); if(l&&l.updatedAt>(+r.updatedAt||0)) Object.assign(map[r.id],{name:l.name,age:l.age,policies:l.policies,companies:l.companies,premium:l.premium,updatedAt:l.updatedAt}); });
   let list=Object.values(map).sort((a,b)=>(+b.updatedAt||0)-(+a.updatedAt||0));
   if(q) list=list.filter(c=>(String(c.name)+' '+String(c.companies)).toLowerCase().includes(q));
   if(RLIST){ const l=$('#connLine'); l.className='syncline ok'; l.textContent='已接駁 Google Sheet（共 '+RLIST.length+' 位客戶）'+(LOCK?'｜已開本機密碼鎖':'｜建議開「本機密碼鎖」'); }
@@ -1402,6 +1435,39 @@ function itemRow(i){
   return d;
 }
 function addItemRow(i){ $('#items').appendChild(itemRow(i)); }
+/* ---------- 揀字填入：撳一行或者圈住一段原文，再揀填入邊格 ---------- */
+let picked='';
+function renderRaw(t){
+  const box=$('#rawTxt'); box.innerHTML='';
+  t.split('\n').forEach(l=>{ if(!l.trim()) return; const d=document.createElement('div'); d.className='rl'; d.textContent=l; box.appendChild(d); });
+  setPick('');
+}
+function setPick(v){ picked=String(v||'').replace(/\s+/g,' ').trim(); $('#pickTxt').innerHTML=picked?'已揀：<b>'+esc(picked.slice(0,60))+'</b>'+(picked.length>60?'…':''):'未揀字：撳一行或者圈住一段'; }
+$('#rawTxt').addEventListener('click',e=>{
+  const sel=String(window.getSelection()||'').trim();
+  const line=e.target.closest('.rl'); if(!line) return;
+  document.querySelectorAll('#rawTxt .rl.on').forEach(x=>x.classList.remove('on'));
+  line.classList.add('on'); setPick(sel&&line.textContent.includes(sel)?sel:line.textContent);
+});
+document.addEventListener('selectionchange',()=>{ const sel=window.getSelection(); if(!sel||sel.isCollapsed) return; const n=sel.anchorNode; if(n&&$('#rawTxt').contains(n.nodeType===1?n:n.parentNode)) setPick(String(sel)); });
+const NUM_FIELDS=['premium','cashValue','bonus','mv','deduct','amount0'];
+function fillField(k){
+  if(!picked){ mkToast('先撳一行原文'); return; }
+  let v=picked;
+  if(NUM_FIELDS.includes(k)){ const a=(typeof tamts==='function'?tamts(v):[]); v=a.length?String(a[0]):String(num(v)||''); if(!v){ mkToast('揀咗嘅字入面冇數字'); return; } }
+  else v=v.replace(/^[^:：]{1,30}[:：]\s*/,'').replace(/^\s+|\s+$/g,'');   // 揀咗成行就去走「標題：」
+  let el;
+  if(k==='amount0'||k==='end0'){ el=document.querySelector('#items .item:first-child [data-i='+(k==='amount0'?'amount':'end')+']'); }
+  else el=$('#policyForm').elements[k];
+  if(!el) return;
+  if(el.closest('#moreWrap')) $('#moreWrap').open=true;
+  const lab=el.closest('[hidden]'); if(lab) lab.hidden=false;
+  el.value=v; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  el.scrollIntoView({block:'nearest',behavior:'smooth'});
+  mkToast('已填入');
+}
+document.querySelectorAll('[data-fill]').forEach(b=>b.addEventListener('click',()=>fillField(b.dataset.fill)));
+$('#fillMore').addEventListener('change',e=>{ if(e.target.value) fillField(e.target.value); e.target.value=''; });
 /* 對話框：按類別只顯示相關欄位（醫療、危疾、儲蓄） */
 function dlgShow(){
   const types=new Set([$('#catSel').value,...[...document.querySelectorAll('#items [data-i=type]')].map(x=>x.value)]);
@@ -1433,7 +1499,7 @@ function editPolicy(id,preset){
   PFIELDS.forEach(k=>{f.elements[k].value=p[k]==null?'':p[k];});
   if(!f.elements.cat.value) f.elements.cat.value='other';
   $('#items').innerHTML=''; (p.items&&p.items.length?p.items:[{type:p.cat==='mpf'?'other':(p.cat||'life'),name:'基本計劃'}]).forEach(addItemRow);
-  $('#rawWrap').hidden=!p.raw; $('#rawTxt').textContent=p.raw||'';
+  $('#rawWrap').hidden=!p.raw; renderRaw(p.raw||''); $('#rawWrap').open=!!p.raw&&!p.checked;
   $('#moreWrap').open=false; dlgShow();
   dlgPolicy.showModal();
 }
@@ -1445,6 +1511,7 @@ $('#policyForm').addEventListener('submit',e=>{
   if(p.cat==='mpf'){ p.cur='HKD'; p.freq=''; p.premium=''; }
   else if(!has(p.premium)&&p.items.some(i=>has(i.prem))) p.premium=String(p.items.reduce((a,i)=>a+num(i.prem),0));
   fixItems(p);
+  const learnt=p.src==='pdf'?learnFrom(p):0; if(learnt) setTimeout(()=>mkToast('已記住'+(CO_SHORT(p.company)||'呢間公司')+'嘅 '+learnt+' 個寫法，下次自動讀'),300);
   p.checked=true;
   if(!editing) S.policies.push(p);
   changed();
@@ -1545,7 +1612,7 @@ function doImport(){
 
 /* ---------- 分享 ---------- */
 async function packShare(){
-  const pub={v:1, c:{...S.client}, t:S.targets, a:S.adj, n:S.notes||'', p:S.policies.map(p=>{const o={...p}; delete o.number; delete o.holder; delete o.insured; delete o.beneficiary; delete o.raw; delete o.dob; delete o.id; delete o.src; delete o.checked; return o;})};
+  const pub={v:1, c:{...S.client}, t:S.targets, a:S.adj, n:S.notes||'', p:S.policies.map(p=>{const o={...p}; delete o.number; delete o.holder; delete o.insured; delete o.beneficiary; delete o.raw; delete o.parsed; delete o.learned; delete o.dob; delete o.id; delete o.src; delete o.checked; return o;})};
   delete pub.c.name;
   const json=JSON.stringify(pub); const bytes=new TextEncoder().encode(json);
   let tag='j', out=bytes;
@@ -1694,6 +1761,78 @@ function parseCoverTable(lines){
     return {type, name, amount:sum?String(sum):'', end, prem, basic:r.basic, yrs:yrs?yrs[1]+' 年':''};
   });
 }
+/* ---------- 自動學習：顧問改正過嘅資料 → 記住嗰間公司 PDF 嘅「標題」，下次照住讀 ----------
+   DB.rules = [{co, field, label, ts}]（文字／數字欄：搵 label 後面嘅值）或 {co, field:'cat', key:計劃名, value, ts}
+   經 Google Sheet 同步：當一個特別「客戶」記錄（id __rules__），客戶列表會隱藏佢。 */
+const RULES_ID='__rules__';
+const LEARN_TEXT=['plan','number','holder','insured','beneficiary','start','term','payYears','payEnd','due','dob'];
+const LEARN_NUM=['premium','cashValue','bonus','mv','deduct'];
+const reEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function normTxt(x){ return String(x||'').normalize('NFKC').replace(/\s+/g,' ').trim(); }
+function labelBefore(line,idx){
+  let lab=line.slice(0,idx).replace(/[\s:：\-–]+$/,'');
+  lab=lab.split(/\s{3,}/).pop().trim();
+  const cjk=lab.match(/[㐀-鿿（）()\/／]{2,}$/); if(cjk) lab=cjk[0];
+  else lab=lab.split(/\s+/).slice(-4).join(' ');
+  return /[A-Za-z㐀-鿿]{2,}/.test(lab)&&lab.length<=40?lab:'';
+}
+function findLabel(raw,field,val){
+  if(!has(val)) return '';
+  const lines=String(raw).split('\n');
+  for(const l of lines){
+    if(LEARN_NUM.includes(field)||field==='amount0'){
+      const n=num(val); if(!n) return '';
+      const re=/(?:HK\$|US\$|USD|HKD|港元|美元)?\s?\d[\d,]*(?:\.\d+)?/g; let m;
+      while((m=re.exec(l))){ if(Math.abs(num(m[0])-n)<0.005){ const lab=labelBefore(l,m.index); if(lab) return lab; } }
+    } else {
+      const v=normTxt(val); if(v.length<2) return '';
+      const i=normTxt(l).toUpperCase().indexOf(v.toUpperCase()); if(i>=0){ const lab=labelBefore(normTxt(l),i); if(lab&&!v.includes(lab)) return lab; }
+    }
+  }
+  return '';
+}
+function learnFrom(p){
+  if(!p.raw||!p.parsed) return 0;
+  const co=CO_SHORT(p.company)||'*'; DB.rules=DB.rules||[]; let n=0;
+  const add=r=>{ DB.rules=DB.rules.filter(x=>!(x.co===r.co&&x.field===r.field&&(x.key||'')===(r.key||''))); DB.rules.push(Object.assign(r,{ts:Date.now()})); n++; };
+  LEARN_TEXT.concat(LEARN_NUM).forEach(k=>{
+    const was=p.parsed[k]||'', now=p[k]||'';
+    if(!has(now)||normTxt(now)===normTxt(was)) return;
+    const lab=findLabel(p.raw,k,now); if(lab) add({co,field:k,label:lab});
+  });
+  const a0=(p.items&&p.items[0]&&p.items[0].amount)||'', w0=p.parsed.amount0||'';
+  if(has(a0)&&num(a0)!==num(w0)){ const lab=findLabel(p.raw,'amount0',a0); if(lab) add({co,field:'amount0',label:lab}); }
+  if(p.cat&&p.cat!==p.parsed.cat&&has(p.plan)) add({co,field:'cat',key:normTxt(p.plan).toUpperCase(),value:p.cat});
+  if(n){ persist(); pushRules(); }
+  return n;
+}
+function applyRules(p,t){
+  const co=CO_SHORT(p.company)||'*', rules=(DB.rules||[]).filter(r=>r.co===co);
+  const lines=t.split('\n'); let used=0;
+  rules.filter(r=>r.label).forEach(r=>{
+    const re=new RegExp(reEsc(r.label)+'(?![\\u3400-\\u9fff])\\s*[:：]?\\s*([^\\n]{1,80})','i');   // 標題後面唔可以緊接中文字（「產品」唔會配到「產品類別」）
+    for(const l of lines){ const m=normTxt(l).match(re); if(!m) continue;
+      let v=m[1].split(new RegExp('\\s*(?=(?:'+ALL_LABELS+')[^:：\\n]{0,25}[:：])','i'))[0].replace(/\s{2,}.*/,'').trim();
+      if(LEARN_NUM.includes(r.field)||r.field==='amount0'){ const a=tamts(v); if(!a.length) continue; v=String(a[0]); }
+      if(!v) continue;
+      if(r.field==='amount0'){ p.items=p.items&&p.items.length?p.items:[{type:p.cat||'other',name:p.plan||'基本計劃',amount:'',end:''}]; p.items[0].amount=v; }
+      else p[r.field]=v;
+      used++; break; }
+  });
+  const cr=rules.find(r=>r.field==='cat'&&r.key===normTxt(p.plan).toUpperCase());
+  if(cr){ p.cat=cr.value; if(p.items&&p.items[0]&&(p.items[0].type==='other'||p.items.length===1)) p.items[0].type=cr.value; used++; }
+  return used;
+}
+async function pushRules(){
+  if(!remoteCfg()) return;
+  try{ await api('save',{client:{id:RULES_ID,updatedAt:Date.now(),rules:DB.rules||[]},summary:{id:RULES_ID,name:'（系統）PDF 學習紀錄：請勿刪除',policies:0,premium:0}}); }catch(e){}
+}
+async function pullRules(){
+  if(!remoteCfg()) return;
+  try{ const r=(await api('get',{id:RULES_ID})).client; if(!r||!Array.isArray(r.rules)) return;
+    const map={}; (DB.rules||[]).concat(r.rules).forEach(x=>{ const k=x.co+'|'+x.field+'|'+(x.key||''); if(!map[k]||(x.ts||0)>(map[k].ts||0)) map[k]=x; });
+    DB.rules=Object.values(map).filter(x=>!x.deleted); persist(); }catch(e){}
+}
 function parsePolicy(text,fname){
   const t=maskId(text), lines=t.split('\n'), p={id:uid(),src:'pdf',checked:false,cur:'HKD',raw:t.slice(0,20000)};
   let best=null,bn=0; COMPANIES.forEach(([n,re])=>{const c=(t.match(re)||[]).length;if(c>bn){bn=c;best=n;}}); if(best) p.company=best;
@@ -1745,7 +1884,11 @@ function parsePolicy(text,fname){
     const ms=m?moneys(m[1]):[];
     p.items=[{type:p.cat,name:p.plan||'基本計劃',amount:ms.length?String(ms[0]):'',end:''}];
   }
+  const learned=applyRules(p,t);
+  if(learned) p.learned=learned;
   if(!p.plan) p.note='由 '+fname+' 讀取';
+  p.parsed={}; LEARN_TEXT.concat(LEARN_NUM).concat(['cat']).forEach(k=>{ if(has(p[k])) p.parsed[k]=p[k]; });
+  if(p.items&&p.items[0]) p.parsed.amount0=p.items[0].amount||'';
   return p;
 }
 async function handlePdfs(files){
@@ -1754,20 +1897,20 @@ async function handlePdfs(files){
   if(readOnly){mkToast('分享副本不能修改');return;}
   st.textContent='載入 PDF 讀取器…';
   try{ await ensurePdfJs(); }catch(e){ st.textContent='載入 PDF 讀取器失敗，請檢查網絡，或者手動輸入。'; return; }
-  let ok=0, scan=[], ageNote='';
+  let ok=0, scan=[], ageNote='', learnedN=0;
   for(const f of files){
     st.textContent='讀取緊：'+f.name+'…';
     try{
       const txt=await pdfToText(f);
       if(txt.replace(/\s/g,'').length<40){ scan.push(f.name); S.policies.push({id:uid(),src:'pdf',checked:false,cur:'HKD',cat:'other',note:'掃描版 PDF，未能讀取文字：'+f.name,items:[]}); continue; }
-      const np=parsePolicy(txt,f.name); S.policies.push(np); ok++;
+      const np=parsePolicy(txt,f.name); S.policies.push(np); ok++; if(np.learned) learnedN+=np.learned;
       if(!has(S.client.name)&&np.holder){ S.client.name=np.holder; ageNote+=(ageNote?' ':'')+'已按保單持有人填上稱呼「'+np.holder+'」，可以改做例如「陳先生」。'; }
       if(!has(S.client.age)&&np.dob){ const d=new Date(np.dob.replace(/(\d{1,2})\/(\d{1,2})\/(\d{4})/,'$3-$2-$1')); if(!isNaN(d)){ const now=new Date(); let a=now.getFullYear()-d.getFullYear(); if(now<new Date(now.getFullYear(),d.getMonth(),d.getDate())) a--; if(a>0&&a<120){ S.client.age=String(a); ageNote+=(ageNote?' ':'')+'已按保單受保人（'+(np.insured||'')+'）出生日期填上年齡 '+a+' 歲，如受保人不是客戶本人請修改。'; } } }
     }catch(e){ scan.push(f.name+'（無法開啟）'); }
   }
   if(ageNote) fillForms();
   changed();
-  st.innerHTML=(ageNote?esc(ageNote)+'<br>':'')+(ok?'已讀取 '+ok+' 份，請逐份撳「編輯／核對」檢查。':'')+(scan.length?'<br><span style="color:var(--mk-warn)">以下檔案讀唔到文字（可能係掃描版），已加入空白保單，請手動輸入：'+scan.map(esc).join('、')+'</span>':'');
+  st.innerHTML=(ageNote?esc(ageNote)+'<br>':'')+(learnedN?'已用之前學到嘅寫法讀咗 '+learnedN+' 格。<br>':'')+(ok?'已讀取 '+ok+' 份，請逐份撳「編輯／核對」檢查。':'')+(scan.length?'<br><span style="color:var(--mk-warn)">以下檔案讀唔到文字（可能係掃描版），已加入空白保單，請手動輸入：'+scan.map(esc).join('、')+'</span>':'');
   $('#pdfInput').value='';
 }
 $('#pdfInput').addEventListener('change',e=>handlePdfs(e.target.files));
