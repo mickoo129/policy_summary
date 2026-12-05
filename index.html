@@ -487,7 +487,7 @@ td.catcell{border-left:4px solid var(--c)}
         <button type="button" class="btn" onclick="editPolicy()">＋ 手動新增保單</button>
         <button type="button" class="btn" onclick="editPolicy(null,'mpf')">＋ 新增強積金</button>
         <button type="button" class="btn ghost" onclick="openImport()">匯入資料</button>
-        <button type="button" class="btn ghost" onclick="exportData()">匯出檔案</button>
+        <button type="button" class="btn ghost" onclick="exportXlsx()">匯出 Excel</button>
       </div>
       <div id="plist"></div>
     </div>
@@ -648,9 +648,10 @@ td.catcell{border-left:4px solid var(--c)}
 <dialog id="dlgImport" aria-label="匯入資料">
   <div class="dlg-head"><h2 style="font-size:18px">匯入資料</h2><button type="button" class="btn ghost sm" onclick="dlgImport.close()">關閉</button></div>
   <div class="dlg-body">
-    <p class="small muted" style="margin:0 0 8px">揀之前「匯出檔案」存低嘅 .json 檔，或者貼上 Claude 整理好嘅匯入資料。匯入嘅保單會加喺現有保單後面。</p>
-    <input type="file" id="importFile" accept=".json,application/json">
-    <textarea id="importText" placeholder='{"policies":[...]}' style="margin-top:10px"></textarea>
+    <p class="small muted" style="margin:0 0 8px">揀之前「匯出 Excel」存低嘅檔案，或者用範本喺 Excel 填好再揀。匯入嘅保單會加喺現有保單後面。</p>
+    <div class="btns" style="align-items:center"><input type="file" id="importFile" accept=".xlsx,.xls,.json,application/json,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"><button type="button" class="btn sm" onclick="downloadTemplate()">下載 Excel 範本</button></div>
+    <details class="more"><summary>貼上 Claude 整理好嘅資料（JSON）</summary>
+    <textarea id="importText" placeholder='{"policies":[...]}' style="margin-top:10px"></textarea></details>
     <label class="check"><input type="checkbox" id="importReplace"> 取代現有全部資料（包括客戶資料）</label>
     <p class="status" id="importStatus" role="status"></p>
   </div>
@@ -756,7 +757,7 @@ let pushTimer = null;
 function blank(id){return {v:1, id:id||null, client:{}, targets:{...DEF_T}, policies:[], adj:{}, updatedAt:0};}
 const $ = s=>document.querySelector(s);
 const esc = s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const num = v=>{const n=parseFloat(String(v==null?'':v).replace(/,/g,''));return isFinite(n)?n:0;};
+const num = v=>{const n=parseFloat(String(v==null?'':v).replace(/[^\d.\-]/g,''));return isFinite(n)?n:0;};   // 「HK$20,000」「US$ 1,234.5」都當數字
 const has = v=>v!==undefined&&v!==null&&String(v).trim()!=='';
 const hk = n=>'HK$'+Math.round(n).toLocaleString('en-US');
 const money = (n,cur)=>(cur==='USD'?'US$':'HK$')+(+n).toLocaleString('en-US',{maximumFractionDigits:2});
@@ -1455,30 +1456,90 @@ function delPolicy(id){
 }
 
 /* ---------- 匯入／匯出 ---------- */
-function exportData(){
-  const blob=new Blob([JSON.stringify(S,null,1)],{type:'application/json'});
-  const a=document.createElement('a'); a.href=URL.createObjectURL(blob);
-  const d=new Date(); a.download='保單檢視-'+d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0')+'.json';
-  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);
+/* ---------- Excel 匯入／匯出（SheetJS，第一次用先載入）---------- */
+const XLSXJS='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+async function ensureXlsx(){ if(!window.XLSX) await loadScript(XLSXJS); }
+const XL_CLIENT=[['name','稱呼'],['age','年齡'],['income','年收入（港元）'],['expense','每月開支（港元）'],['debt','未償還貸款（港元）'],['kids','子女數目'],['will','平安紙'],['travel','經常外遊'],['mpf','其他退休資產（港元）'],['retireTarget','退休目標金額（港元）'],['liquid','流動資金（港元）'],['invest','投資資產（港元）'],['eduTarget','子女教育目標（港元）']];
+const XL_POL=[['company','保險公司／受託人'],['plan','產品名稱'],['cat','產品類別'],['number','保單號碼／成員編號'],['holder','持有人'],['insured','受保人'],['beneficiary','受益人'],['cur','貨幣'],['start','生效日期'],['term','保障年期'],['premium','保費金額'],['freq','繳費方式'],['payYears','供款年期'],['due','保費到期日'],['payEnd','最後供款日期'],['dob','受保人出生日期'],['cashValue','保證現金價值'],['bonus','非保證紅利'],['mv','市值／戶口價值'],['valueDate','價值截至'],['room','病房級別'],['deduct','自付費'],['multi','危疾多重保障'],['premVar','保費會按年齡調整'],['mpfType','強積金賬戶類別'],['mpfContrib','強積金每月供款'],['note','備註']];
+const XL_ITEM=[['type','種類'],['name','項目名稱'],['amount','保額'],['end','終止日'],['prem','保費']];
+const XL_MAP={
+  cat:Object.fromEntries(TYPES.map(t=>[t.k,t.l])), type:Object.fromEntries(TYPES.map(t=>[t.k,t.l])),
+  cur:{HKD:'港元',USD:'美元'}, freq:{m:'每月',q:'每季',h:'每半年',y:'每年',s:'整付',paid:'已繳清'},
+  multi:{yes:'有',no:'沒有'}, premVar:{yes:'是'}, will:{yes:'已訂立',no:'未訂立'}, travel:{yes:'是',no:'否'}
+};
+const toLabel=(k,v)=>XL_MAP[k]&&XL_MAP[k][v]!=null?XL_MAP[k][v]:(v==null?'':v);
+function toCode(k,v){ v=String(v==null?'':v).trim(); const m=XL_MAP[k]; if(!m||!v) return v; const hit=Object.keys(m).find(c=>m[c]===v||c.toLowerCase()===v.toLowerCase()); if(hit) return hit;
+  if(k==='cur') return /美|USD|US\$/i.test(v)?'USD':'HKD'; if(k==='freq') return /月/.test(v)?'m':/季/.test(v)?'q':/半年/.test(v)?'h':/整付|躉/.test(v)?'s':/清/.test(v)?'paid':/年/.test(v)?'y':'';
+  if(k==='cat'||k==='type'){ const t=TYPES.find(t=>v.includes(t.l)); return t?t.k:'other'; } return v; }
+function stampName(){ const d=new Date(); return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'); }
+function buildBook(st,template){
+  const wb=XLSX.utils.book_new(), cols=n=>Array(n).fill(0).map((_,i)=>({wch:i===0?8:16}));
+  const c=[['項目','內容']].concat(XL_CLIENT.map(([k,l])=>[l,template?'':toLabel(k,(st.client||{})[k])])).concat([['重點建議',template?'':(st.notes||'')]]);
+  const ws1=XLSX.utils.aoa_to_sheet(c); ws1['!cols']=[{wch:22},{wch:50}]; XLSX.utils.book_append_sheet(wb,ws1,'客戶資料');
+  const pols=template?[]:(st.policies||[]);
+  const p=[['序號'].concat(XL_POL.map(x=>x[1]))].concat(pols.map((po,ix)=>[ix+1].concat(XL_POL.map(([k])=>{ const v=toLabel(k,po[k]); return /^(premium|cashValue|bonus|mv|deduct|mpfContrib)$/.test(k)&&has(v)?num(v):v; }))));
+  const ws2=XLSX.utils.aoa_to_sheet(p); ws2['!cols']=cols(XL_POL.length+1); XLSX.utils.book_append_sheet(wb,ws2,'保單');
+  const it=[['保單序號'].concat(XL_ITEM.map(x=>x[1]))]; pols.forEach((po,ix)=>(po.items||[]).forEach(i=>it.push([ix+1].concat(XL_ITEM.map(([k])=>{ const v=toLabel(k,i[k]); return (k==='amount'||k==='prem')&&has(v)?num(v):v; })))));
+  const ws3=XLSX.utils.aoa_to_sheet(it); ws3['!cols']=[{wch:10},{wch:12},{wch:30},{wch:14},{wch:14},{wch:12}]; XLSX.utils.book_append_sheet(wb,ws3,'保障項目');
+  const help=[['點樣填'],['「保單」每份保單一行；「序號」用 1、2、3…'],['「保障項目」逐項填基本計劃同附加保障，「保單序號」對返「保單」嗰頁嘅序號；每份保單第一項係基本計劃'],['強積金：「產品類別」填「強積金」，再填「強積金賬戶類別」「市值／戶口價值」「強積金每月供款」；唔使填保障項目'],['金額只填數字（唔使 HK$ 同逗號）；冇資料留空'],[''],['可選擇嘅字'],
+    ['產品類別／種類',TYPES.map(t=>t.l).join('、')],['貨幣','港元、美元'],['繳費方式','每月、每季、每半年、每年、整付、已繳清'],['病房級別','普通房、半私家房、私家房'],['危疾多重保障','有、沒有'],['保費會按年齡調整','是'],['強積金賬戶類別','僱員供款賬戶、個人賬戶、可扣稅自願性供款（TVC）、特別自願性供款（SVC）、自僱人士賬戶'],['平安紙','已訂立、未訂立'],['經常外遊','是、否'],
+    [''],['保額單位','醫療填每年保障限額；住院現金填每日金額；傷殘入息填每月金額']];
+  const ws4=XLSX.utils.aoa_to_sheet(help); ws4['!cols']=[{wch:18},{wch:90}]; XLSX.utils.book_append_sheet(wb,ws4,'說明');
+  return wb;
 }
-function openImport(){ if(readOnly){mkToast('分享副本不能修改');return;} $('#importText').value='';$('#importFile').value='';$('#importStatus').textContent='';dlgImport.showModal(); }
-$('#importFile').addEventListener('change',async e=>{const f=e.target.files[0]; if(f) $('#importText').value=await f.text();});
+async function exportXlsx(){
+  if(!S.id){ mkToast('請先揀客戶'); return; }
+  try{ await ensureXlsx(); }catch(e){ mkToast('載入 Excel 工具失敗，請檢查網絡'); return; }
+  XLSX.writeFile(buildBook(S,false),'保單檢視-'+((S.client.name||'客戶').replace(/[\\\/:*?"<>|]/g,''))+'-'+stampName()+'.xlsx');
+}
+async function downloadTemplate(){
+  try{ await ensureXlsx(); }catch(e){ mkToast('載入 Excel 工具失敗，請檢查網絡'); return; }
+  XLSX.writeFile(buildBook({},true),'保單檢視-範本.xlsx');
+}
+function readBook(buf){
+  const wb=XLSX.read(buf,{type:'array',cellDates:true});
+  const rows=n=>wb.Sheets[n]?XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:false,dateNF:'yyyy-mm-dd',defval:''}):[];
+  const out={client:{},policies:[]};
+  rows('客戶資料').slice(1).forEach(([l,v])=>{ l=String(l||'').trim(); const f=XL_CLIENT.find(x=>x[1]===l); if(f&&has(v)) out.client[f[0]]=toCode(f[0],v); if(l==='重點建議'&&has(v)) out.notes=String(v); });
+  const pr=rows('保單'); if(!pr.length) throw new Error('搵唔到「保單」工作表');
+  const head=pr[0].map(h=>String(h).trim()), byNo={};
+  pr.slice(1).filter(r=>r.some(v=>has(v))).forEach(r=>{
+    const po={items:[]}; head.forEach((h,ix)=>{ if(h==='序號'){ po._no=String(r[ix]).trim(); return; } const f=XL_POL.find(x=>x[1]===h); if(f&&has(r[ix])) po[f[0]]=toCode(f[0],r[ix]); });
+    if(!po._no) po._no=String(out.policies.length+1); byNo[po._no]=po; out.policies.push(po);
+  });
+  const ir=rows('保障項目'); if(ir.length){ const ih=ir[0].map(h=>String(h).trim());
+    ir.slice(1).filter(r=>r.some(v=>has(v))).forEach(r=>{ const it={}; let no=''; ih.forEach((h,ix)=>{ if(h==='保單序號'){ no=String(r[ix]).trim(); return; } const f=XL_ITEM.find(x=>x[1]===h); if(f) it[f[0]]=toCode(f[0],r[ix]); }); if(byNo[no]) byNo[no].items.push(it); }); }
+  out.policies.forEach(p=>{ delete p._no; if(!p.items.length&&p.cat!=='mpf'&&p.cat) p.items=[{type:p.cat,name:p.plan||'基本計劃',amount:'',end:p.term||''}]; });
+  return out;
+}
+let pendingImport=null;
+function openImport(){ if(readOnly){mkToast('分享副本不能修改');return;} pendingImport=null; $('#importText').value='';$('#importFile').value='';$('#importStatus').textContent='';dlgImport.showModal(); }
+$('#importFile').addEventListener('change',async e=>{
+  const f=e.target.files[0]; pendingImport=null; if(!f) return; const st=$('#importStatus');
+  if(/\.json$/i.test(f.name)){ $('#importText').value=await f.text(); st.textContent='已讀取 JSON 檔，撳「匯入」。'; return; }
+  try{ st.textContent='讀取緊 Excel…'; await ensureXlsx(); pendingImport=readBook(await f.arrayBuffer()); pendingImport.fromExcel=true;
+    st.textContent='讀到 '+pendingImport.policies.length+' 份保單'+(pendingImport.client.name?'（客戶：'+pendingImport.client.name+'）':'')+'，撳「匯入」。'; }
+  catch(err){ st.textContent='讀唔到呢個 Excel：'+err.message; }
+});
 function normPolicy(p){
   const o={id:uid(),src:'import',checked:false};
   PFIELDS.forEach(k=>{if(p[k]!=null) o[k]=String(p[k]);});
   if(!T[o.cat]) o.cat='other'; if(o.cur!=='USD') o.cur='HKD';
-  if(o.premium) o.premium=String(num(o.premium));
+  ['premium','cashValue','bonus','mv','deduct','mpfContrib'].forEach(k=>{ if(has(o[k])) o[k]=String(num(o[k])); });
   o.number=maskId(o.number||'');
   o.items=(Array.isArray(p.items)?p.items:[]).map(i=>({type:T[i.type]?i.type:'other',name:String(i.name||''),amount:has(i.amount)?String(num(i.amount)):'',end:String(i.end||''),prem:has(i.prem)?String(num(i.prem)):''}));
   return o;
 }
 function doImport(){
-  let j; try{ j=JSON.parse($('#importText').value.trim().replace(/^```(json)?|```$/g,'')); }catch(e){ $('#importStatus').textContent='讀唔到：格式唔係 JSON。'; return; }
+  let j=pendingImport;
+  if(!j){ try{ j=JSON.parse($('#importText').value.trim().replace(/^```(json)?|```$/g,'')); }catch(e){ $('#importStatus').textContent='請揀 Excel 檔，或者貼上正確嘅資料。'; return; } }
   const pols=Array.isArray(j)?j:(j.policies||[]);
   if(!Array.isArray(pols)){ $('#importStatus').textContent='搵唔到 policies。'; return; }
-  if($('#importReplace').checked){ S=blank(S.id); if(j.client) S.client=Object.assign({},j.client); if(j.targets) S.targets=Object.assign({...DEF_T},j.targets); if(j.adj) S.adj=j.adj; }
+  if($('#importReplace').checked){ S=blank(S.id); if(j.client) S.client=Object.assign({},j.client); if(j.targets) S.targets=Object.assign({...DEF_T},j.targets); if(j.adj) S.adj=j.adj; if(j.notes) S.notes=j.notes; }
+  else if(j.notes&&!has(S.notes)) S.notes=j.notes;
   else if(j.client){ Object.keys(j.client).forEach(k=>{ if(!has(S.client[k])&&has(j.client[k])) S.client[k]=j.client[k]; }); }
-  pols.forEach(p=>S.policies.push(normPolicy(p)));
+  pols.forEach(p=>{ const n=normPolicy(p); if(j.fromExcel){ n.src='excel'; n.checked=true; } S.policies.push(n); });
+  pendingImport=null;
   fillForms(); changed(); dlgImport.close(); mkToast('已匯入 '+pols.length+' 份保單');
 }
 
