@@ -137,7 +137,7 @@
 .mk-kpi-t{font-size:12px;color:var(--mk-muted)}
 .mk-kpi-v{font-family:"Barlow","Noto Sans HK",system-ui,sans-serif;font-size:28px;font-weight:700;line-height:1.15;margin-top:2px;color:var(--mk-ink)}
 .mk-kpi-v small{font-size:14px;font-weight:600;margin-left:2px}
-.mk-kpi-s{font-size:11.5px;color:var(--mk-muted);margin-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.mk-kpi-s{font-size:12px;color:var(--mk-muted);margin-top:4px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 /* 手機：兩張一行 */
 @media (max-width:480px){.mk-kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.mk-kpi{padding:8px 10px 9px 14px}.mk-kpi-v{font-size:22px}}
 /* 表格分色：<tr class="mk-row mk-cat-N">，第一格左邊分類色條、成行分類淺底 */
@@ -399,6 +399,9 @@ body.locked main,body.locked .mk-header{visibility:hidden}
 .r-head .r-title{font-size:24px;font-weight:900}
 .r-head p{margin:2px 0 0;color:var(--mk-muted);font-size:14px}
 .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.r-kpis{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}.r-kpis .mk-kpi-v{font-size:22px}
+@media (max-width:760px){.r-kpis{grid-template-columns:1fr 1fr}}
+@media (max-width:480px){.r-kpis .mk-kpi-v{font-size:clamp(14px,4.3vw,17px);white-space:nowrap}.r-kpis .mk-kpi{padding-right:8px}}
 .stat{background:var(--mk-bg);border-radius:10px;padding:10px 12px}
 .stat span{display:block;font-size:13px;color:var(--mk-muted)}
 .stat b{font:700 22px/1.2 var(--mk-num);color:var(--mk-deep)}
@@ -433,7 +436,7 @@ td.catcell{border-left:4px solid var(--c)}
 .pval{margin:4px 0 0;font-size:12.5px;color:var(--mk-cat-5-ink)}
 .notes{font-size:13px;color:var(--mk-muted);margin:0;padding-left:18px}
 .notes li{margin:2px 0}
-.shared-note{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:var(--mk-warn-soft);color:var(--mk-warn);font-size:14px}
+.shared-note{margin:0 0 14px;padding:10px 14px;border-radius:10px;background:var(--mk-bg);border:1px solid var(--mk-line);color:var(--mk-muted);font-size:14px}
 /* 手機：表格變卡片 */
 @media screen and (max-width:900px){
   table.rt thead{display:none}
@@ -462,7 +465,8 @@ td.catcell{border-left:4px solid var(--c)}
   .r-head{padding-bottom:6px;margin-bottom:8px}
   .r-head .r-title{font-size:15pt}
   .r-head p{font-size:9pt}
-  .stats{grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+  .stats,.r-kpis{grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:10px}
+  .r-kpis .mk-kpi{padding:5px 8px 5px 12px}.r-kpis .mk-kpi-v{font-size:13pt}.r-kpis .mk-kpi-t,.r-kpis .mk-kpi-s{font-size:8pt}
   .stat{padding:5px 8px}.stat b{font-size:13pt}.stat span{font-size:8pt}
   .r-sec{margin-bottom:10px}
   .r-sec h2{font-size:12pt;margin-bottom:5px}
@@ -1473,11 +1477,12 @@ function renderReport(){
 
   let h='<div class="r-head"><div><h2 class="r-title">綜合保單檢視</h2><p>'+(who.length?who.join('｜')+'｜':'')+'檢視日期：'+ds+'</p></div>'+
     '<p class="small">資料只來自客戶提供的保單文件</p></div>';
-  h+='<div class="stats">'+
-    '<div class="stat"><span>每月保費合計</span><b>'+(yearly?hk(yearly/12):'—')+'</b></div>'+
-    '<div class="stat"><span>每年保費合計</span><b>'+(yearly?hk(yearly):'—')+'</b>'+(yearly&&inc?'<small>約佔年收入 '+(yearly/inc*100).toFixed(1)+'%</small>':'')+(P.filter(p=>has(p.premium)&&!p.freq).length?'<small>另有 '+P.filter(p=>has(p.premium)&&!p.freq).length+' 份未填繳費方式，未計入</small>':'')+'</div>'+
-    '<div class="stat"><span>人壽保障合計</span><b>'+(g.life.have?hk(g.life.have):'—')+'</b></div>'+
-    '<div class="stat"><span>危疾保障合計</span><b>'+(g.ci.have?hk(g.ci.have):'—')+'</b></div></div>';
+  const nf=P.filter(p=>has(p.premium)&&!p.freq).length;
+  h+='<div class="mk-kpis r-kpis">'+
+    '<div class="mk-kpi"><div class="mk-kpi-t"><i class=mk-ic-receipt aria-hidden=true></i>每月保費合計</div><div class="mk-kpi-v">'+(yearly?hk(yearly/12):'—')+'</div></div>'+
+    '<div class="mk-kpi"><div class="mk-kpi-t"><i class=mk-ic-receipt aria-hidden=true></i>每年保費合計</div><div class="mk-kpi-v">'+(yearly?hk(yearly):'—')+'</div>'+((yearly&&inc)||nf?'<div class="mk-kpi-s">'+(yearly&&inc?'約佔年收入 '+(yearly/inc*100).toFixed(1)+'%':'')+(nf?' 另有 '+nf+' 份未填繳費方式，未計入':'')+'</div>':'')+'</div>'+
+    '<div class="mk-kpi mk-cat-2"><div class="mk-kpi-t"><i class=mk-ic-users-group aria-hidden=true></i>人壽保障合計</div><div class="mk-kpi-v">'+(g.life.have?hk(g.life.have):'—')+'</div></div>'+
+    '<div class="mk-kpi mk-cat-3"><div class="mk-kpi-t"><i class=mk-ic-heartbeat aria-hidden=true></i>危疾保障合計</div><div class="mk-kpi-v">'+(g.ci.have?hk(g.ci.have):'—')+'</div></div></div>';
 
   // 第 1 頁：保障一覽
   const PROT=[['life','人壽',2,['life']],['ci','危疾',3,['ci']],['med','醫療',1,['med','cash']],['acc','意外',4,['acc']],['di','傷殘入息',7,['di']]];
