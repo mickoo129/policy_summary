@@ -372,7 +372,7 @@ dialog::backdrop{background:rgba(29,43,42,.45)}
 .adq-num .gapt b{color:var(--mk-danger)}
 .bar{height:8px;border-radius:99px;background:#E9EEEC;overflow:hidden}
 .bar-fill{display:block;height:100%;border-radius:99px;box-shadow:none!important}
-.bar-fill.rt-ok{background:var(--mk-brand)}.bar-fill.rt-mid{background:#D9A41A}.bar-fill.rt-low,.bar-fill.rt-none{background:var(--mk-danger)}.bar-fill.rt-na{background:#B9BEC2}
+.bar-fill.rt-ok{background:var(--mk-brand)}.bar-fill.rt-mid{background:#F9B800}.bar-fill.rt-low{background:#CC4800}.bar-fill.rt-none{background:var(--mk-danger)}.bar-fill.rt-na{background:#B9BEC2}
 .stat small{display:block;font-size:12px;color:var(--mk-muted);margin-top:2px}
 .keypts{background:var(--mk-brand-soft);border-left:5px solid var(--mk-brand);border-radius:0 12px 12px 0;padding:12px 16px}
 .keypts h2{font-size:16px;margin-bottom:4px}.keypts p{margin:0}
@@ -422,11 +422,11 @@ td.catcell{border-left:4px solid var(--c)}
 .cov li .mk-dot{margin-right:5px;vertical-align:1px}
 .na{color:#5F6E6C;font-size:12.5px}
 .rate{display:inline-block;padding:3px 10px;border-radius:999px;font-size:13px;font-weight:700;white-space:nowrap}
-.rt-none{background:var(--mk-danger);color:#fff}
-.rt-low{background:var(--mk-danger-soft);color:var(--mk-danger);box-shadow:inset 0 0 0 1px #F3BDBD}
-.rt-mid{background:var(--mk-warn-soft);color:var(--mk-warn);box-shadow:inset 0 0 0 1px #EED69A}
-.rt-ok{background:var(--mk-brand-soft);color:var(--mk-brand-ink);box-shadow:inset 0 0 0 1px var(--mk-brand-line)}
-.rt-na{background:var(--mk-cat-7-soft);color:var(--mk-cat-7-ink);box-shadow:inset 0 0 0 1px #DDDEDF}
+.rt-none{background:#D32F2F;color:#fff} /* 評級色跟標準 .mk-rate r0–r3、r9（2026-12） */
+.rt-low{background:#CC4800;color:#fff}
+.rt-mid{background:#F9B800;color:#3B2A00}
+.rt-ok{background:#9BD3A0;color:#14532D}
+.rt-na{background:#E2E6E5;color:#4A5756}
 .legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:0 0 8px;font-size:13px;color:var(--mk-muted)}
 .rowname{font-weight:700;display:flex;align-items:center;gap:6px}
 .rt-pol .prt{display:none}
@@ -605,7 +605,7 @@ td.catcell{border-left:4px solid var(--c)}
           <label class="f">醫療：每年限額目標（港元）<input type="number" data-t="medLimit" min="0"></label>
           <label class="f">應急儲備：月數<input type="number" data-t="emerMonths" min="0"><small>參考 6 個月開支</small></label>
         </div>
-        <p class="small muted" style="margin:10px 0 0">評級計法：沒有保障＝0；非常低＝未到目標一半；中等＝一半至未到目標；相對安全＝達到目標。外幣以 1 美元＝7.8 港元折算。</p>
+        <p class="small muted" style="margin:10px 0 0">評級計法（跟 MKPA 標準）：沒有保障＝0；非常低＝未到目標 40%；中等＝40% 至未到目標；相對安全＝達到目標。外幣以 1 美元＝7.8 港元折算。</p>
       </details>
     </div>
 
@@ -1236,7 +1236,7 @@ function sumRow(row, monthly){
   return {tot,n,list};
 }
 function sumType(type){let tot=0,n=0;S.policies.forEach(p=>(p.items||[]).forEach(i=>{if(i.type===type){n++;if(has(i.amount))tot+=toHK(i.amount,p.cur);}}));return {tot,n};}
-function ratio(cur,tgt){ if(cur<=0) return 'none'; const r=cur/tgt; return r<0.5?'low':r<1?'mid':'ok'; }
+function ratio(cur,tgt){ if(cur<=0) return 'none'; const r=cur/tgt; return r<0.4?'low':r<1?'mid':'ok'; }
 
 /* ---------- 缺口分析 ---------- */
 /* 保單類別同保障項目對齊：冇項目就按類別補一項；第一項係「其他」但保單類別已改，就跟保單類別 */
@@ -1482,7 +1482,7 @@ function renderReport(){
   // 第 1 頁：保障一覽
   const PROT=[['life','人壽',2,['life']],['ci','危疾',3,['ci']],['med','醫療',1,['med','cash']],['acc','意外',4,['acc']],['di','傷殘入息',7,['di']]];
   if(has(S.notes)) h+='<section class="r-sec keypts"><h2>重點建議</h2><p>'+esc(S.notes).replace(/\n/g,'<br>')+'</p></section>';
-  h+='<section class="r-sec"><h2><span class="n">1</span>保障一覽</h2><div class="legend">評級：'+rateChip('none')+rateChip('low')+rateChip('mid')+rateChip('ok')+rateChip('na')+'<span>（未到參考目標一半為「非常低」；一半至未到目標為「中等」）</span></div><div class="grid-rows">';
+  h+='<section class="r-sec"><h2><span class="n">1</span>保障一覽</h2><div class="legend">評級：'+rateChip('none')+rateChip('low')+rateChip('mid')+rateChip('ok')+rateChip('na')+'<span>（未到參考目標 40% 為「非常低」；40% 至未到目標為「中等」；只作參考，以您提供的資料計算）</span></div><div class="grid-rows">';
   PROT.forEach(([k,lab,cat,rows])=>{
     const x=g[k], lines=linesFor(rows);
     const unit=x.monthly?'／月':'';
