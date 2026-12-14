@@ -317,6 +317,7 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--mk-brand-ink);mi
 .pc-big{margin:12px 0 2px;font:700 24px/1.15 var(--mk-num);color:var(--mk-ink)}
 .pc-big small{display:block;font:500 12.5px/1.4 "Noto Sans HK",sans-serif;color:var(--mk-muted);margin-top:2px}
 .pc-big.na{font-size:20px;color:var(--mk-muted)}
+.pc-brief{margin:12px 0 4px;font-size:13.5px;color:var(--mk-muted)}
 .pc-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
 .pc-tags span{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:3px 9px;border-radius:999px;background:var(--mk-bg);color:var(--mk-ink)}
 .pc-tags .warn{background:var(--mk-warn-soft);color:var(--mk-warn)}
@@ -1464,12 +1465,13 @@ function polCard(p){
     if((p.items||[]).length>1) tags.push('附加保障 '+((p.items||[]).length-1)+' 項');
   }
   if(taxOf(p)) tags.push('可扣稅');
-  const miss=[]; if(!mpf){ if(!has(p.plan)) miss.push('計劃名'); if(!big) miss.push(isSavCat(p.cat)?'市場價值':'保額'); if(!has(p.premium)&&p.freq!=='paid') miss.push('保費'); } else if(!has(p.mv)) miss.push('市值');
+  const brief=!mpf&&!has(p.plan)&&!big&&!has(p.premium);   // 只知公司同類別
+  const miss=[]; if(brief){} else if(!mpf){ if(!has(p.plan)) miss.push('計劃名'); if(!big) miss.push(isSavCat(p.cat)?'市場價值':'保額'); if(!has(p.premium)&&p.freq!=='paid') miss.push('保費'); } else if(!has(p.mv)) miss.push('市值');
   const flag=p.src==='pdf'&&!p.checked?'<span class="flag">PDF 讀取，請核對</span>':'';
   return '<div class="pcard mk-cat-'+c+'" style="--c:var(--mk-cat-'+c+');--cs:var(--mk-cat-'+c+'-soft);--ci:var(--mk-cat-'+c+'-ink)">'+flag+
-    '<div class="pc-top"><span class="pc-ic"><i class="mk-ic-'+(CAT_IC[p.cat]||'list-details')+'" aria-hidden="true"></i></span><div class="pc-t"><h3>'+(esc(p.plan)||'<span class="na">'+(mpf?'強積金':'未填計劃名')+'</span>')+'</h3>'+
+    '<div class="pc-top"><span class="pc-ic"><i class="mk-ic-'+(CAT_IC[p.cat]||'list-details')+'" aria-hidden="true"></i></span><div class="pc-t"><h3>'+(esc(p.plan)||(mpf?'強積金':t.l+'保單'))+'</h3>'+
     '<div class="co">'+(esc(CO_SHORT(p.company))||(mpf?'未填受託人':'未填保險公司'))+' · '+t.l+'</div></div></div>'+
-    (big?'<div class="pc-big">'+big+'<small>'+bl+'</small></div>':'<div class="pc-big na">—<small>'+(mpf?'市值':isSavCat(p.cat)?'市場價值':'保額')+'未填</small></div>')+
+    (big?'<div class="pc-big">'+big+'<small>'+bl+'</small></div>':brief?'<div class="pc-brief">只知公司同類別，有資料再撳「編輯」補</div>':'<div class="pc-big na">—<small>'+(mpf?'市值':isSavCat(p.cat)?'市場價值':'保額')+'未填</small></div>')+
     (tags.length||lapsed(p)?'<div class="pc-tags">'+(lapsed(p)?'<span class="bad">已失效</span>':'')+tags.map(x=>'<span>'+x+'</span>').join('')+'</div>':'')+
     '<div class="pc-foot">'+(miss.length?'<span class="pc-miss" title="未填：'+miss.join('、')+'">資料未齊：'+miss.join('、')+'</span>':'<span></span>')+
     '<div class="btns"><button type="button" class="btn sm" onclick="editPolicy(\''+p.id+'\')">'+(p.src==='pdf'&&!p.checked?'核對':'編輯')+'</button><button type="button" class="btn danger sm" onclick="delPolicy(\''+p.id+'\')">刪除</button></div></div></div>';
@@ -2166,7 +2168,7 @@ async function handlePdfs(files){
   }
   if(ageNote) fillForms();
   changed();
-  st.innerHTML=(ageNote?esc(ageNote)+'<br>':'')+(learnedN?'已用之前學到嘅寫法讀咗 '+learnedN+' 格。<br>':'')+(ok?'已讀取 '+ok+' 份，請逐份撳「編輯／核對」檢查。':'')+(scan.length?'<br><span style="color:var(--mk-warn)">以下檔案讀唔到文字（可能係掃描版），已加入空白保單，請手動輸入：'+scan.map(esc).join('、')+'</span>':'');
+  st.innerHTML=(ageNote?esc(ageNote)+'<br>':'')+(learnedN?'已用之前學到嘅寫法讀咗 '+learnedN+' 格。<br>':'')+(ok?'已讀取 '+ok+' 份，請逐份撳「核對」檢查。':'')+(scan.length?'<br><span style="color:var(--mk-warn)">以下檔案讀唔到文字（可能係掃描版），已加入空白保單，請手動輸入：'+scan.map(esc).join('、')+'</span>':'');
   $('#pdfInput').value='';
 }
 $('#pdfInput').addEventListener('change',e=>handlePdfs(e.target.files));
