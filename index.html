@@ -320,6 +320,20 @@ details.more summary{cursor:pointer;font-weight:700;color:var(--mk-brand-ink);mi
 .plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px;margin-top:14px}
 .pcard{position:relative;background:#fff;border:1px solid var(--mk-line);border-radius:12px;padding:14px 14px 12px;border-top:4px solid var(--c,var(--mk-line))}
 .pcard h3{font-size:16px;margin:4px 0 2px;word-break:break-word}
+.pc-top{display:flex;gap:10px;align-items:flex-start}
+.pc-ic{flex:0 0 auto;display:grid;place-items:center;width:40px;height:40px;border-radius:12px;background:var(--cs,var(--mk-bg));color:var(--ci,var(--mk-ink));font-size:22px}
+.pc-t{min-width:0}.pc-t h3{margin:0 0 2px;font-size:16px;line-height:1.35}
+.pc-big{margin:12px 0 2px;font:700 24px/1.15 var(--mk-num);color:var(--mk-ink)}
+.pc-big small{display:block;font:500 12.5px/1.4 "Noto Sans HK",sans-serif;color:var(--mk-muted);margin-top:2px}
+.pc-big.na{font-size:20px;color:var(--mk-muted)}
+.pc-brief{margin:12px 0 4px;font-size:13.5px;color:var(--mk-muted)}
+.pc-tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 4px}
+.pc-tags span{display:inline-flex;align-items:center;gap:4px;font-size:13px;padding:3px 9px;border-radius:999px;background:var(--mk-bg);color:var(--mk-ink)}
+.pc-tags .warn{background:var(--mk-warn-soft);color:var(--mk-warn)}
+.pc-tags .bad{background:var(--mk-danger-soft);color:var(--mk-danger)}
+.pc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;flex-wrap:wrap}
+.pc-miss{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--mk-muted)}
+.pc-miss::before{content:"";width:8px;height:8px;border-radius:50%;background:#B8C2C0}
 .pcard .co{font-size:13px;color:var(--mk-muted)}
 .pcard dl{display:grid;grid-template-columns:auto 1fr;gap:2px 10px;margin:8px 0;font-size:14px}
 .pcard dt{color:var(--mk-muted)}
@@ -335,11 +349,29 @@ dialog::backdrop{background:rgba(29,43,42,.45)}
 .dlg-body{padding:16px 18px}
 .dlg-foot{position:sticky;bottom:0;display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap;padding:12px 18px;background:#fff;border-top:1px solid var(--mk-line)}
 .items{display:flex;flex-direction:column;gap:10px;margin-top:8px}
+.items:empty{display:none}
+/* 類別：一排有 icon 嘅掣 */
+.catpick{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.catpick button{--c:var(--mk-line);--ci:var(--mk-ink);display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 12px;border:1px solid var(--mk-line);border-radius:999px;background:#fff;color:var(--mk-ink);font:inherit;font-size:15px;cursor:pointer}
+.catpick button i{font-size:18px;color:var(--ci)}
+.catpick button[aria-pressed="true"]{background:var(--cs);border-color:var(--ci);color:var(--ci);font-weight:700;box-shadow:inset 0 0 0 1px var(--ci)}
+.catpick select{min-height:44px;width:auto;flex:0 0 auto}
+.catpick select.on{border-color:var(--mk-brand);box-shadow:inset 0 0 0 1px var(--mk-brand);font-weight:700}
+.fgroup{margin-top:14px;padding-top:12px;border-top:1px solid var(--mk-line)}
+.fg-h{display:flex;align-items:center;gap:6px;font-weight:700;color:var(--mk-deep);font-size:15px;margin-bottom:8px}
+.fg-h i{font-size:18px;color:var(--mk-brand-ink)}
+.grid .wide2{grid-column:span 2}
+@media (max-width:560px){.grid .wide2{grid-column:auto}}
+.checks{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:10px}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:40px;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--mk-brand-fill)}
+/* 只知公司同類別：快速加入 */
+.quick{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:12px;padding:10px 12px;background:var(--mk-bg);border-radius:12px}
+.quick .q-l{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--mk-deep);font-size:14.5px;margin-right:4px}
+.quick input{flex:1 1 160px;min-width:0;width:auto}.quick select{flex:0 1 150px;width:auto}
 .item{position:relative;display:grid;grid-template-columns:140px 1fr 130px 130px 110px 40px;gap:8px;align-items:end;padding:22px 10px 10px;border:1px solid var(--mk-line);border-radius:10px;background:var(--mk-bg)}
 .item .role{position:absolute;top:5px;left:10px;font-size:12px;font-weight:700;color:var(--mk-muted)}
 .item .role::before{content:"附加保障"}
-.items .item:first-child .role::before{content:"基本計劃"}
-.items .item:first-child{background:#fff;border-color:var(--mk-brand-line)}
 .item .x{min-height:42px;width:40px;padding:0;border-radius:8px}
 @media (max-width:760px){.item{grid-template-columns:1fr 1fr}.item .wide{grid-column:1/-1}.item .x{grid-column:2;justify-self:end}}
 .rawtxt{max-height:220px;overflow:auto;font-size:13px;background:var(--mk-bg);border:1px solid var(--mk-line);border-radius:8px;padding:6px;margin:8px 0 0}
@@ -602,15 +634,15 @@ td.catcell{border-left:4px solid var(--c)}
         <label class="f">稱呼<input type="text" data-c="name" placeholder="例如：陳先生" autocomplete="off"><small>只顯示喺列印版，唔會放入分享連結</small></label>
         <label class="f">年齡<input type="number" data-c="age" inputmode="numeric" min="0" max="120"></label>
         <label class="f">年收入（港元）<input type="number" data-c="income" inputmode="numeric" min="0" placeholder="例如 480000"></label>
-        <label class="f">每月開支（港元）<input type="number" data-c="expense" inputmode="numeric" min="0"><small>用嚟計應急儲備</small></label>
-        <label class="f">未償還貸款（港元）<input type="number" data-c="debt" inputmode="numeric" min="0"><small>例如按揭；會加入人壽目標</small></label>
-        <label class="f">子女數目<input type="number" data-c="kids" inputmode="numeric" min="0" max="20"></label>
-        <label class="f">平安紙（遺囑）<select data-c="will"><option value="">不清楚</option><option value="yes">已訂立</option><option value="no">未訂立</option></select></label>
-        <label class="f">經常外遊<select data-c="travel"><option value="">不適用／不清楚</option><option value="yes">是</option><option value="no">否</option></select></label>
       </div>
-      <details class="more">
-        <summary>其他資產及目標（選填，用於儲蓄、應急、子女教育等項目）</summary>
+      <details class="more" id="clientMore">
+        <summary>更多客戶資料（開支、貸款、子女、資產等，用嚟計參考目標）</summary>
         <div class="grid" style="margin-top:8px">
+          <label class="f">每月開支（港元）<input type="number" data-c="expense" inputmode="numeric" min="0"><small>用嚟計應急儲備</small></label>
+          <label class="f">未償還貸款（港元）<input type="number" data-c="debt" inputmode="numeric" min="0"><small>例如按揭；會加入人壽目標</small></label>
+          <label class="f">子女數目<input type="number" data-c="kids" inputmode="numeric" min="0" max="20"></label>
+          <label class="f">平安紙（遺囑）<select data-c="will"><option value="">不清楚</option><option value="yes">已訂立</option><option value="no">未訂立</option></select></label>
+          <label class="f">經常外遊<select data-c="travel"><option value="">不清楚</option><option value="yes">是</option><option value="no">否</option></select></label>
           <label class="f">其他退休資產（港元）<input type="number" data-c="mpf" inputmode="numeric" min="0"><small>例如 ORSO、其他退休儲蓄；強積金請喺「保單」撳「＋ 新增強積金」逐個賬戶輸入</small></label>
           <label class="f">退休目標金額（港元）<input type="number" data-c="retireTarget" inputmode="numeric" min="0"></label>
           <label class="f">流動資金（港元）<input type="number" data-c="liquid" inputmode="numeric" min="0"><small>現金、定期存款</small></label>
@@ -646,6 +678,12 @@ td.catcell{border-left:4px solid var(--c)}
         <button type="button" class="btn" onclick="editPolicy(null,'mpf')">＋ 新增強積金</button>
         <button type="button" class="btn ghost" onclick="openImport()">匯入資料</button>
         <button type="button" class="btn ghost" onclick="exportXlsx()">匯出 Excel</button>
+      </div>
+      <div class="quick" role="group" aria-label="快速加入保單">
+        <span class="q-l"><i class="mk-ic-circle-plus" aria-hidden="true"></i>只知公司同類別？</span>
+        <input type="text" id="qCo" list="coList" placeholder="保險公司" aria-label="保險公司" autocomplete="off">
+        <select id="qCat" aria-label="保單類別"></select>
+        <button type="button" class="btn sm primary" onclick="quickAdd()">加入</button>
       </div>
       <div id="plist"></div>
     </div>
@@ -690,53 +728,62 @@ td.catcell{border-left:4px solid var(--c)}
   <form method="dialog" id="policyForm">
     <div class="dlg-head"><h2 id="dlgTitle" style="font-size:18px">保單資料</h2><button type="button" class="btn ghost sm" onclick="dlgPolicy.close()">關閉</button></div>
     <div class="dlg-body">
-      <p class="small muted" style="margin:0 0 10px">只填保單文件上有的資料；冇嘅留空，報告會顯示「—」。唔好填身份證或銀行戶口號碼。</p>
+      <p class="small muted" style="margin:0 0 10px">只填文件上有嘅；唔知就留空，報告會顯示「—」。唔好填身份證或銀行戶口號碼。</p>
       <details class="more rawbox" id="rawWrap" hidden><summary>PDF 原文：撳一行字（或者圈住一段），再揀填入邊格</summary>
         <div class="fillbar" id="fillBar"><span class="pick" id="pickTxt">未揀字</span>
-          <span class="fb-btns"><button type="button" class="btn sm" data-fill="plan">計劃名</button><button type="button" class="btn sm" data-fill="amount0">保額</button><button type="button" class="btn sm" data-fill="premium">保費</button><button type="button" class="btn sm" data-fill="start">生效日期</button>
-          <select id="fillMore" aria-label="填入其他欄位"><option value="">其他欄位…</option><option value="company">保險公司</option><option value="number">保單號碼</option><option value="term">保障年期</option><option value="payYears">供款年期</option><option value="payEnd">最後供款日期</option><option value="holder">持有人</option><option value="insured">受保人</option><option value="beneficiary">受益人</option><option value="dob">受保人出生日期</option><option value="due">保費到期日</option><option value="cashValue">保證現金價值</option><option value="bonus">非保證紅利</option><option value="mv">戶口價值／市值</option><option value="deduct">自付費</option><option value="end0">基本計劃終止日</option></select></span></div>
+          <span class="fb-btns"><button type="button" class="btn sm" data-fill="plan">計劃名</button><button type="button" class="btn sm" data-fill="amount0">保額</button><button type="button" class="btn sm" data-fill="premium">每期供款</button><button type="button" class="btn sm" data-fill="start">生效日期</button>
+          <select id="fillMore" aria-label="填入其他欄位"><option value="">其他欄位…</option><option value="company">保險公司</option><option value="number">保單號碼</option><option value="term">保障至</option><option value="payYears">供款至</option><option value="payEnd">最後供款日期</option><option value="holder">持有人</option><option value="insured">受保人</option><option value="beneficiary">受益人</option><option value="dob">受保人出生日期</option><option value="due">保費到期日</option><option value="cashValue">保證現金價值</option><option value="bonus">非保證紅利</option><option value="mv">市場價值</option><option value="deduct">自付費</option></select></span></div>
         <div class="rawtxt" id="rawTxt" tabindex="0" role="region" aria-label="PDF 原文，可上下捲動"></div>
         <p class="small muted" style="margin:6px 0 0">身份證及戶口號碼已略去。你改正過嘅資料，工具會記住呢間公司嘅寫法，下次自動讀。</p>
       </details>
-      <div class="grid">
+      <div class="catpick" role="group" aria-label="保單類別" id="catPick"></div>
+      <select name="cat" id="catSel" hidden aria-hidden="true" tabindex="-1"></select>
+      <div class="fgroup"><div class="fg-h"><i class="mk-ic-building" aria-hidden="true"></i>保單</div><div class="grid">
         <label class="f"><span data-lab="company">保險公司</span><input type="text" name="company" list="coList" autocomplete="off"></label>
-        <label class="f"><span data-lab="plan">產品名稱</span><input type="text" name="plan" autocomplete="off"></label>
-        <label class="f">產品類別<select name="cat" id="catSel"></select></label>
-        <label class="f" data-ins>貨幣<select name="cur"><option value="HKD">港元</option><option value="USD">美元（以 7.8 折算）</option></select></label>
-        <label class="f"><span data-lab="start">生效日期</span><input type="text" name="start" placeholder="例如 2018-03-05"></label>
-        <label class="f" data-ins>保障年期<input type="text" name="term" placeholder="例如 終身／至 65 歲／20 年"></label>
-        <label class="f" data-ins>保費金額<input type="number" name="premium" inputmode="decimal" min="0" step="any"></label>
-        <label class="f" data-ins>繳費方式<select name="freq"><option value="">不清楚</option><option value="m">每月</option><option value="q">每季</option><option value="h">每半年</option><option value="y">每年</option><option value="s">整付</option><option value="paid">已繳清</option></select></label>
-        <label class="f" data-ins>供款年期<input type="text" name="payYears" placeholder="例如 20 年"></label>
-        <label class="f" data-show="med">醫療：病房級別<select name="room"><option value="">不適用／不清楚</option><option>普通房</option><option>半私家房</option><option>私家房</option></select></label>
-        <label class="f" data-show="med">醫療：自付費（港元）<input type="number" name="deduct" inputmode="numeric" min="0"></label>
-        <label class="f" data-show="ci">危疾：多重保障<select name="multi"><option value="">不適用／不清楚</option><option value="yes">有</option><option value="no">沒有</option></select></label>
-        <label class="f" data-show="sav">保證現金價值<input type="number" name="cashValue" inputmode="decimal" min="0" step="any"><small>儲蓄／分紅保單適用，用保單貨幣</small></label>
-        <label class="f" data-show="sav">非保證紅利<input type="number" name="bonus" inputmode="decimal" min="0" step="any"><small>終期紅利＋累積紅利</small></label>
-        <label class="f" data-show="sav mpf">價值截至<input type="text" name="valueDate" placeholder="例如 2026-11-28"></label>
+        <label class="f wide2"><span data-lab="plan">計劃名稱</span><input type="text" name="plan" autocomplete="off"></label>
+      </div></div>
+      <div class="fgroup"><div class="fg-h"><i class="mk-ic-shield-check" aria-hidden="true"></i>保障</div><div class="grid">
+        <label class="f" data-show="sav mpf"><span data-lab="mv">市場價值</span><input type="number" name="mv" inputmode="decimal" min="0" step="any"></label>
+        <label class="f" data-ins><span data-lab="amt0">保額</span><input type="number" name="amt0" inputmode="decimal" min="0" step="any"></label>
+        <label class="f" data-show="med">病房級別<select name="room"><option value="">不清楚</option><option>普通房</option><option>半私家房</option><option>私家房</option></select></label>
+        <label class="f" data-show="med">計劃級別<select name="tier"><option value="">不清楚</option><option>自願醫保標準計劃</option><option>自願醫保靈活計劃</option><option>非自願醫保</option><option>高端醫療</option></select></label>
+        <label class="f" data-show="ci">多重保障<select name="multi"><option value="">不清楚</option><option value="yes">有</option><option value="no">沒有</option></select></label>
         <label class="f" data-show="mpf">賬戶類別<select name="mpfType"><option value="">不清楚</option><option>僱員供款賬戶</option><option>個人賬戶</option><option>可扣稅自願性供款（TVC）</option><option>特別自願性供款（SVC）</option><option>自僱人士賬戶</option></select></label>
-        <label class="f" data-show="mpf inv"><span data-lab="mv">市值／戶口價值</span><input type="number" name="mv" inputmode="decimal" min="0" step="any"></label>
-        <label class="f" data-show="mpf">每月供款（港元）<input type="number" name="mpfContrib" inputmode="decimal" min="0" step="any"><small>僱員＋僱主或自願供款合計</small></label>
+      </div></div>
+      <div class="fgroup"><div class="fg-h"><i class="mk-ic-calendar" aria-hidden="true"></i>年期</div><div class="grid">
+        <label class="f"><span data-lab="start">生效日期</span><input type="text" name="start" placeholder="例如 2018-03-05"></label>
+        <label class="f" data-ins>供款至<input type="text" name="payYears" placeholder="例如 10 年／至 65 歲／2030"></label>
+        <label class="f" data-ins>保障至<input type="text" name="term" placeholder="例如 終身／至 75 歲"></label>
+        <label class="f" data-ins>狀況<select name="status"><option value="">有效</option><option value="paidup">已繳清</option><option value="lapsed">失效／已退保</option></select></label>
+      </div></div>
+      <div class="fgroup"><div class="fg-h"><i class="mk-ic-receipt" aria-hidden="true"></i><span data-lab="premH">保費</span></div><div class="grid">
+        <label class="f" data-ins>貨幣<select name="cur"><option value="HKD">港元</option><option value="USD">美元（以 7.8 折算）</option></select></label>
+        <label class="f" data-ins>每期供款<input type="number" name="premium" inputmode="decimal" min="0" step="any"></label>
+        <label class="f" data-ins>繳費方式<select name="freq"><option value="">不清楚</option><option value="m">每月</option><option value="q">每季</option><option value="h">每半年</option><option value="y">每年</option><option value="s">整付</option></select></label>
+        <label class="f" data-show="mpf">每月供款（港元）<input type="number" name="mpfContrib" inputmode="decimal" min="0" step="any"></label>
       </div>
-      <details class="more" id="moreWrap"><summary data-lab="more">更多資料（保單號碼、持有人、受保人、受益人、出生日期等）</summary>
+      <div class="checks" data-ins><label class="chk"><input type="checkbox" id="taxChk">可扣稅</label><label class="chk"><input type="checkbox" id="pvChk">保費非固定（例如按年齡調整）</label></div>
+      <input type="hidden" name="tax"><input type="hidden" name="premVar"></div>
+      <details class="more" id="ridersWrap"><summary id="ridersSum">附加保障</summary>
+        <div class="items" id="items"></div>
+        <button type="button" class="btn sm" style="margin-top:10px" onclick="addItemRow({type:'other'})">＋ 加附加保障</button>
+      </details>
+      <details class="more" id="moreWrap"><summary data-lab="more">更多資料（保單號碼、受保人、受益人等）</summary>
       <div class="grid" style="margin-top:8px">
-        <label class="f"><span data-lab="number">保單號碼</span><input type="text" name="number" autocomplete="off"><small>唔會放入分享連結</small></label>
-        <label class="f">持有人<input type="text" name="holder" autocomplete="off"></label>
+        <label class="f"><span data-lab="number">保單號碼</span><input type="text" name="number" autocomplete="off"></label>
         <label class="f">受保人<input type="text" name="insured" autocomplete="off"></label>
         <label class="f">受益人<input type="text" name="beneficiary" autocomplete="off"></label>
-        <label class="f">受保人出生日期<input type="text" name="dob" placeholder="例如 1980-06-19"><small>唔會放入分享連結</small></label>
+        <label class="f">持有人<input type="text" name="holder" autocomplete="off"></label>
+        <label class="f">受保人出生日期<input type="text" name="dob" placeholder="例如 1980-06-19"></label>
         <label class="f">保費到期日<input type="text" name="due" placeholder="例如 每年 3 月 5 日"></label>
         <label class="f">最後供款日期<input type="text" name="payEnd" placeholder="例如 2037-03-05"></label>
-        <label class="f">保費會按年齡調整<select name="premVar"><option value="">否／不清楚</option><option value="yes">是（例如醫保）</option></select></label>
+        <label class="f" data-show="med">自付費（港元）<input type="number" name="deduct" inputmode="numeric" min="0"></label>
+        <label class="f" data-show="sav">保證現金價值<input type="number" name="cashValue" inputmode="decimal" min="0" step="any"></label>
+        <label class="f" data-show="sav">非保證紅利<input type="number" name="bonus" inputmode="decimal" min="0" step="any"></label>
+        <label class="f" data-show="sav mpf">價值截至<input type="text" name="valueDate" placeholder="例如 2026-11-28"></label>
+        <label class="f wide2">備註<input type="text" name="note" autocomplete="off"></label>
       </div>
       </details>
-      <div id="itemsWrap">
-      <h3 style="margin:18px 0 0">保障內容（基本計劃及附加保障，逐項填）</h3>
-      <p class="small muted" style="margin:2px 0 0">第一項係基本計劃，其餘係附加保障。保額：醫療填每年保障限額；傷殘入息填每月金額；住院現金填每日金額。附加保障有自己嘅保費可以填，冇就留空。</p>
-      <div class="items" id="items"></div>
-      <button type="button" class="btn sm" style="margin-top:10px" onclick="addItemRow({type:'other'})">＋ 加附加保障</button>
-      </div>
-      <label class="f" style="margin-top:14px">備註<input type="text" name="note" autocomplete="off"></label>
     </div>
     <div class="dlg-foot"><button type="button" class="btn ghost" onclick="dlgPolicy.close()">取消</button><button type="submit" class="btn primary" value="save">儲存</button></div>
   </form>
@@ -878,8 +925,17 @@ const TYPES = [
   {k:'mpf',   l:'強積金',   cat:5, row:'mpf'},
   {k:'other', l:'其他',     cat:7, row:null},
 ];
-const PFIELDS = ['company','plan','cat','number','holder','insured','beneficiary','cur','start','term','premium','freq','due','payYears','payEnd','note','cashValue','bonus','valueDate','dob','room','deduct','multi','premVar','mpfType','mv','mpfContrib'];
+const PFIELDS = ['status','tax','tier','company','plan','cat','number','holder','insured','beneficiary','cur','start','term','premium','freq','due','payYears','payEnd','note','cashValue','bonus','valueDate','dob','room','deduct','multi','premVar','mpfType','mv','mpfContrib'];
 const T = Object.fromEntries(TYPES.map(t=>[t.k,t]));
+/* 類別 icon（跟 MKPA 細 icon 對照表）；CAT_MAIN 係對話框一排掣，其餘放「其他類別」 */
+const CAT_IC={life:'users-group',ci:'heartbeat',cancer:'ribbon-health',med:'first-aid-kit',cash:'cash',op:'stethoscope',dental:'stethoscope',acc:'bandage',di:'wallet',ltc:'home',sav:'pig-money',ann:'coins',inv:'chart-line',edu:'bulb',travel:'world',mpf:'trending-up',other:'list-details'};
+const CAT_MAIN=['life','ci','cancer','med','acc','sav','ann','inv','mpf'];
+const CAT_SHORT={med:'醫療',inv:'投連'};
+const isSavCat=c=>['sav','ann','inv','edu'].includes(c);
+/* 可扣稅：顧問有剔就跟；冇揀過就按計劃名自動判斷（延期年金、自願醫保、TVC） */
+function autoTax(p){ return /延期年金|QDAP|Qualifying Deferred Annuity|自願醫保|VHIS/i.test((p.plan||'')+' '+(p.tier||''))||/TVC|可扣稅/.test(p.mpfType||''); }
+function taxOf(p){ return p.tax==='yes'||(!p.tax&&autoTax(p)); }
+const lapsed=p=>p.status==='lapsed';
 const UNIT = {med:'／年', cash:'／日', di:'／月'};
 
 /* 缺口分析 12 行 */
@@ -1229,12 +1285,13 @@ function bindForms(){
 function fillForms(){
   S.opts=S.opts||{}; $('#optNotes').value=S.notes||''; $('#optAppendix').checked=S.opts.appendix!==false;
   document.querySelectorAll('[data-c]').forEach(el=>{el.value = S.client[el.dataset.c]==null?'':S.client[el.dataset.c];});
+  $('#clientMore').open=[...document.querySelectorAll('#clientMore [data-c]')].some(el=>has(el.value));
   document.querySelectorAll('[data-t]').forEach(el=>{el.value = S.targets[el.dataset.t]==null?DEF_T[el.dataset.t]:S.targets[el.dataset.t];});
 }
 
 /* ---------- 保單計算 ---------- */
 function annualPrem(p){
-  if(p.cat==='mpf') return 0;   // 強積金供款唔計入保費
+  if(p.cat==='mpf'||lapsed(p)) return 0;   // 強積金供款、已失效保單唔計入保費
   const f={m:12,q:4,h:2,y:1}[p.freq]; if(!f||!has(p.premium)) return 0;
   return toHK(p.premium,p.cur)*f;
 }
@@ -1255,11 +1312,11 @@ function sumRow(row, monthly){
   let tot=0,n=0,list=[];
   S.policies.forEach(p=>(p.items||[]).forEach(i=>{
     const t=T[i.type]; if(!t||t.row!==row) return;
-    n++; list.push({p,i}); if(has(i.amount)) tot+=toHK(i.amount,p.cur);
+    n++; list.push({p,i}); if(has(i.amount)&&!lapsed(p)) tot+=toHK(i.amount,p.cur);
   }));
   return {tot,n,list};
 }
-function sumType(type){let tot=0,n=0;S.policies.forEach(p=>(p.items||[]).forEach(i=>{if(i.type===type){n++;if(has(i.amount))tot+=toHK(i.amount,p.cur);}}));return {tot,n};}
+function sumType(type){let tot=0,n=0;S.policies.forEach(p=>(p.items||[]).forEach(i=>{if(i.type===type){n++;if(has(i.amount)&&!lapsed(p))tot+=toHK(i.amount,p.cur);}}));return {tot,n};}
 function ratio(cur,tgt){ if(cur<=0) return 'none'; const r=cur/tgt; return r<0.4?'low':r<1?'mid':'ok'; }
 
 /* ---------- 缺口分析 ---------- */
@@ -1335,7 +1392,7 @@ function gaps(){
   // 儲蓄／退休
   { const s0=sumRow('sav'), sI=sumRow('inv'); const s={n:s0.n+sI.n,tot:s0.tot+sI.tot}; const mpf=num(c.mpf), tgt=num(c.retireTarget);
     let prem=0; S.policies.forEach(p=>{if((p.items||[]).some(i=>T[i.type]&&T[i.type].row==='sav')) prem+=annualPrem(p);});
-    let val=0, ng=0, have=0; const savPols=S.policies.filter(p=>(p.items||[]).some(i=>T[i.type]&&['sav','inv'].includes(T[i.type].row)));
+    let val=0, ng=0, have=0; const savPols=S.policies.filter(p=>!lapsed(p)&&(p.items||[]).some(i=>T[i.type]&&['sav','inv'].includes(T[i.type].row)));
     savPols.forEach(p=>{ const v=toHK(num(p.mv)||(num(p.cashValue)+num(p.bonus)),p.cur); val+=v; if(!num(p.mv)) ng+=toHK(num(p.bonus),p.cur);
       have+= v || (p.items||[]).filter(i=>T[i.type]&&T[i.type].row==='sav').reduce((a,i)=>a+toHK(i.amount,p.cur),0); });
     const parts=[]; if(s.n) parts.push(s.n+' 項儲蓄／年金／投資相連'+(s.tot?'，保額 <span class="num">'+hk(s.tot)+'</span>':'')+(val?'<br>現時保單價值約 <span class="num">'+hk(val)+'</span>'+(ng?'<span class="na">（其中非保證約 '+hk(ng)+'）</span>':''):'')+(prem?'<br>每年供款約 <span class="num">'+hk(prem)+'</span>':''));
@@ -1397,21 +1454,45 @@ function renderList(){
   $('#pcount').textContent=n?'共 '+n+' 份':'';
   if(!n){$('#plist').innerHTML='<div class="empty">未有保單。上傳 PDF 或者撳「手動新增保單」。</div>';return;}
   $('#plist').innerHTML='<div class="plist">'+S.policies.map(p=>{
-    const t=T[p.cat]||T.other, mi=mainItem(p);
-    if(p.cat==='mpf') return '<div class="pcard mk-cat-5" style="--c:var(--mk-cat-5)">'+(has(p.mv)?'':'<span class="flag" style="background:var(--mk-danger-soft);color:var(--mk-danger)">未填：市值</span>')+
-      '<h3>'+(esc(p.plan)||'<span class="na">未填強積金計劃</span>')+'</h3><div class="co">'+(esc(p.company)||'未填受託人')+'</div>'+
-      '<dl><dt>類別</dt><dd>'+catChip('mpf')+'</dd><dt>賬戶</dt><dd>'+(esc(p.mpfType)||'—')+'</dd><dt>市值</dt><dd class="num">'+(has(p.mv)?hk(num(p.mv)):'—')+'</dd><dt>每月供款</dt><dd class="num">'+(has(p.mpfContrib)?hk(num(p.mpfContrib)):'—')+'</dd></dl>'+
-      '<div class="btns"><button type="button" class="btn sm" onclick="editPolicy(\''+p.id+'\')">編輯</button><button type="button" class="btn danger sm" onclick="delPolicy(\''+p.id+'\')">刪除</button></div></div>';
-    return '<div class="pcard mk-cat-'+t.cat+'" style="--c:var(--mk-cat-'+t.cat+')">'+
-      (p.src==='pdf'&&!p.checked?'<span class="flag">PDF 自動讀取，請核對</span>':'')+(()=>{ const m=[]; if(!has(p.plan)) m.push('計劃名'); if(p.cat==='other'||!p.cat) m.push('類別'); if(!(p.items||[]).some(i=>has(i.amount))) m.push('保額'); if(!has(p.premium)&&p.freq!=='paid') m.push('保費'); else if(!p.freq) m.push('繳費方式'); if(!has(p.payEnd)&&!has(p.payYears)&&!['paid','s'].includes(p.freq)) m.push('供款年期'); return m.length?' <span class="flag" style="background:var(--mk-danger-soft);color:var(--mk-danger)">未填：'+m.join('、')+'</span>':''; })()+
-      '<h3>'+(esc(p.plan)||'<span class="na">未填產品名稱</span>')+'</h3>'+
-      '<div class="co">'+(esc(p.company)||'未填保險公司')+'</div>'+
-      '<dl><dt>類別</dt><dd>'+catChip(p.cat)+'</dd>'+
-      '<dt>主要保額</dt><dd class="num">'+(mi?money(num(mi.amount),p.cur)+(UNIT[mi.type]||''):'—')+'</dd>'+
-      '<dt>保費</dt><dd>'+premText(p)+'</dd>'+
-      '<dt>保障項目</dt><dd>'+((p.items||[]).length>1?'基本＋'+((p.items||[]).length-1)+' 項附加':((p.items||[]).length)+' 項')+'</dd></dl>'+
-      '<div class="btns"><button type="button" class="btn sm" onclick="editPolicy(\''+p.id+'\')">編輯／核對</button><button type="button" class="btn danger sm" onclick="delPolicy(\''+p.id+'\')">刪除</button></div></div>';
+    return polCard(p);
   }).join('')+'</div>';
+}
+
+/* 保單卡：分類 icon＋計劃名＋一個大數字＋幾粒標籤；資料唔齊用細灰點，唔用紅字 */
+function polCard(p){
+  const t=T[p.cat]||T.other, c=t.cat, mpf=p.cat==='mpf', base=(p.items||[])[0];
+  let big='', bl='';
+  if(mpf||isSavCat(p.cat)){ const v=num(p.mv)||(num(p.cashValue)+num(p.bonus)); if(v){ big=mpf?hk(v):money(v,p.cur); bl=mpf?'市值':p.cat==='inv'?'戶口價值':'市場價值'; } }
+  if(!big&&base&&has(base.amount)){ big=money(num(base.amount),p.cur)+(UNIT[base.type]||''); bl=base.type==='med'?'每年限額':'保額'; }
+  const fl={m:'每月',q:'每季',h:'每半年',y:'每年',s:'整付'}[p.freq];
+  const tags=[];
+  if(mpf){ if(has(p.mpfContrib)) tags.push('每月供款 '+hk(num(p.mpfContrib))); if(has(p.mpfType)) tags.push(esc(p.mpfType.replace(/（.*?）/,''))); }
+  else{
+    if(p.freq==='paid') tags.push('已繳清'); else if(has(p.premium)) tags.push((fl||'')+' '+money(num(p.premium),p.cur));
+    const pay=payText(p); if(pay&&!/已繳清|整付/.test(pay)) tags.push(pay.replace(/（.*?）/,''));
+    if(p.cat==='med'&&has(p.room)) tags.push(esc(p.room));
+    if((p.items||[]).length>1) tags.push('附加保障 '+((p.items||[]).length-1)+' 項');
+  }
+  if(taxOf(p)) tags.push('可扣稅');
+  const brief=!mpf&&!has(p.plan)&&!big&&!has(p.premium);   // 只知公司同類別
+  const miss=[]; if(brief){} else if(!mpf){ if(!has(p.plan)) miss.push('計劃名'); if(!big) miss.push(isSavCat(p.cat)?'市場價值':'保額'); if(!has(p.premium)&&p.freq!=='paid') miss.push('保費'); } else if(!has(p.mv)) miss.push('市值');
+  const flag=p.src==='pdf'&&!p.checked?'<span class="flag">PDF 讀取，請核對</span>':'';
+  return '<div class="pcard mk-cat-'+c+'" style="--c:var(--mk-cat-'+c+');--cs:var(--mk-cat-'+c+'-soft);--ci:var(--mk-cat-'+c+'-ink)">'+flag+
+    '<div class="pc-top"><span class="pc-ic"><i class="mk-ic-'+(CAT_IC[p.cat]||'list-details')+'" aria-hidden="true"></i></span><div class="pc-t"><h3>'+(esc(p.plan)||(mpf?'強積金':t.l+'保單'))+'</h3>'+
+    '<div class="co">'+(esc(CO_SHORT(p.company))||(mpf?'未填受託人':'未填保險公司'))+' · '+t.l+'</div></div></div>'+
+    (big?'<div class="pc-big">'+big+'<small>'+bl+'</small></div>':brief?'<div class="pc-brief">只知公司同類別，有資料再撳「編輯」補</div>':'<div class="pc-big na">—<small>'+(mpf?'市值':isSavCat(p.cat)?'市場價值':'保額')+'未填</small></div>')+
+    (tags.length||lapsed(p)?'<div class="pc-tags">'+(lapsed(p)?'<span class="bad">已失效</span>':'')+tags.map(x=>'<span>'+x+'</span>').join('')+'</div>':'')+
+    '<div class="pc-foot">'+(miss.length?'<span class="pc-miss" title="未填：'+miss.join('、')+'">資料未齊：'+miss.join('、')+'</span>':'<span></span>')+
+    '<div class="btns"><button type="button" class="btn sm" onclick="editPolicy(\''+p.id+'\')">'+(p.src==='pdf'&&!p.checked?'核對':'編輯')+'</button><button type="button" class="btn danger sm" onclick="delPolicy(\''+p.id+'\')">刪除</button></div></div></div>';
+}
+function quickAdd(){
+  if(readOnly){mkToast('分享副本不能修改');return;}
+  const co=$('#qCo').value.trim(), cat=$('#qCat').value||'other';
+  if(!co){ $('#qCo').focus(); mkToast('先填保險公司'); return; }
+  const p={id:uid(),src:'manual',checked:true,company:co,cat,cur:'HKD',items:[]};
+  if(cat==='mpf') p.plan='強積金';
+  fixItems(p); S.policies.push(p); $('#qCo').value=''; changed();
+  mkToast('已加入「'+(CO_SHORT(co)||co)+' · '+(T[cat]||T.other).l+'」，有資料再撳「編輯」補');
 }
 
 /* ---------- 渲染：缺口調整 ---------- */
@@ -1454,6 +1535,8 @@ function flagsFor(p,i,idx){
   if(has(p.insured)){ const self=has(S.client.name)?sameName(p.insured,S.client.name)||sameName(p.insured,p.holder):true;
     if(!self) f.push(readOnly?'受保人非本人':'受保人：'+esc(p.insured)); }
   if(p.premVar==='yes') f.push('保費會按年齡調整');
+  if(idx===0&&taxOf(p)) f.push('可扣稅');
+  if(idx===0&&lapsed(p)) f.push('已失效，不計入合計');
   if(p.src&&p.src!=='manual'&&!p.checked) f.push('<span class="noprint">未核對</span>');
   return f.map(x=>'<span class="flag2">'+x+'</span>').join('');
 }
@@ -1570,9 +1653,16 @@ function renderAll(){ $('#cbName').textContent=S.client.name||'未命名客戶';
 /* ---------- 編輯保單 ---------- */
 const dlgPolicy=$('#dlgPolicy'), dlgImport=$('#dlgImport');
 $('#catSel').innerHTML=TYPES.map(t=>'<option value="'+t.k+'">'+t.l+'</option>').join('');
+$('#qCat').innerHTML=TYPES.map(t=>'<option value="'+t.k+'"'+(t.k==='life'?' selected':'')+'>'+t.l+'</option>').join('');
+$('#catPick').innerHTML=CAT_MAIN.map(k=>{const t=T[k];return '<button type="button" data-cat="'+k+'" aria-pressed="false" style="--cs:var(--mk-cat-'+t.cat+'-soft);--ci:var(--mk-cat-'+t.cat+'-ink)"><i class="mk-ic-'+CAT_IC[k]+'" aria-hidden="true"></i>'+(CAT_SHORT[k]||t.l)+'</button>';}).join('')+
+  '<select id="catMore" aria-label="其他類別"><option value="">其他類別…</option>'+TYPES.filter(t=>!CAT_MAIN.includes(t.k)).map(t=>'<option value="'+t.k+'">'+t.l+'</option>').join('')+'</select>';
+function setCat(k){ const sel=$('#catSel'); if(sel.value===k) return syncCatPick(); sel.dataset.prev=sel.value; sel.value=k; sel.dispatchEvent(new Event('change',{bubbles:true})); }
+function syncCatPick(){ const v=$('#catSel').value; document.querySelectorAll('#catPick [data-cat]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.cat===v?'true':'false')); const m=$('#catMore'); m.value=CAT_MAIN.includes(v)?'':v; m.classList.toggle('on',!CAT_MAIN.includes(v)); }
+$('#catPick').addEventListener('click',e=>{ const b=e.target.closest('[data-cat]'); if(b) setCat(b.dataset.cat); });
+$('#catMore').addEventListener('change',e=>{ if(e.target.value) setCat(e.target.value); else syncCatPick(); });
 $('#coList').innerHTML=COMPANIES.map(c=>'<option value="'+c[0]+'">').join('');
 function itemRow(i){
-  i=i||{type:$('#catSel').value||'life'};
+  i=i||{type:'other'};
   const d=document.createElement('div'); d.className='item';
   d.innerHTML='<span class="role"></span><label class="f">種類<select data-i="type">'+TYPES.map(t=>'<option value="'+t.k+'"'+(t.k===i.type?' selected':'')+'>'+t.l+'</option>').join('')+'</select></label>'+
     '<label class="f wide">項目名稱<input type="text" data-i="name" value="'+esc(i.name)+'" placeholder="例如 基本計劃／附加危疾"></label>'+
@@ -1605,10 +1695,9 @@ function fillField(k){
   if(NUM_FIELDS.includes(k)){ const a=(typeof tamts==='function'?tamts(v):[]); v=a.length?String(a[0]):String(num(v)||''); if(!v){ mkToast('揀咗嘅字入面冇數字'); return; } }
   else v=v.replace(/^[^:：]{1,30}[:：]\s*/,'').replace(/^\s+|\s+$/g,'');   // 揀咗成行就去走「標題：」
   let el;
-  if(k==='amount0'||k==='end0'){ el=document.querySelector('#items .item:first-child [data-i='+(k==='amount0'?'amount':'end')+']'); }
-  else el=$('#policyForm').elements[k];
+  el=$('#policyForm').elements[k==='amount0'?'amt0':k==='end0'?'term':k];
   if(!el) return;
-  if(el.closest('#moreWrap')) $('#moreWrap').open=true;
+  const dt=el.closest('details'); if(dt) dt.open=true;
   const lab=el.closest('[hidden]'); if(lab) lab.hidden=false;
   el.value=v; el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
   el.scrollIntoView({block:'nearest',behavior:'smooth'});
@@ -1618,46 +1707,74 @@ document.querySelectorAll('[data-fill]').forEach(b=>b.addEventListener('click',(
 $('#fillMore').addEventListener('change',e=>{ if(e.target.value) fillField(e.target.value); e.target.value=''; });
 /* 對話框：按類別只顯示相關欄位（醫療、危疾、儲蓄） */
 function dlgShow(){
-  const types=new Set([$('#catSel').value,...[...document.querySelectorAll('#items [data-i=type]')].map(x=>x.value)]);
-  const grp={inv:['inv'],med:['med'],ci:['ci','cancer'],sav:['sav','ann','inv','edu']};
-  const isMpf=$('#catSel').value==='mpf'; grp.mpf=['mpf'];
-  document.querySelectorAll('#policyForm [data-show]').forEach(el=>{ const g=el.dataset.show.split(' ').flatMap(k=>grp[k]||[]); const keep=g.some(t=>types.has(t))||(!isMpf&&(el.querySelector('input,select')||{}).value&&el.dataset.show!=='mpf'); el.hidden=!keep; });
+  const cat=$('#catSel').value, types=new Set([cat,...[...document.querySelectorAll('#items [data-i=type]')].map(x=>x.value)]);
+  const grp={inv:['inv'],med:['med'],ci:['ci','cancer'],sav:['sav','ann','inv','edu'],mpf:['mpf']};
+  const isMpf=cat==='mpf';
+  document.querySelectorAll('#policyForm [data-show]').forEach(el=>{ const g=el.dataset.show.split(' ').flatMap(k=>grp[k]||[]); const v=(el.querySelector('input,select')||{}).value; const keep=g.some(t=>types.has(t))||(!isMpf&&v&&el.dataset.show!=='mpf'); el.hidden=!keep; });
   document.querySelectorAll('#policyForm [data-ins]').forEach(el=>el.hidden=isMpf);
-  $('#itemsWrap').hidden=isMpf;
-  document.querySelector('[data-lab=company]').textContent=isMpf?'受託人':'保險公司';
-  document.querySelector('[data-lab=plan]').textContent=isMpf?'強積金計劃名稱':'產品名稱';
-  document.querySelector('[data-lab=start]').textContent=isMpf?'加入日期':'生效日期';
-  document.querySelector('[data-lab=number]').textContent=isMpf?'成員編號':'保單號碼';
-  document.querySelector('[data-lab=more]').textContent=isMpf?'更多資料（成員編號、持有人等）':'更多資料（保單號碼、持有人、受保人、受益人、出生日期等）';
-  document.querySelector('[data-lab=mv]').textContent=isMpf?'市值（港元）':'戶口價值（保單貨幣）';
+  $('#ridersWrap').hidden=isMpf;
+  const lab=(k,v)=>{const e=document.querySelector('[data-lab='+k+']'); if(e) e.textContent=v;};
+  lab('company',isMpf?'受託人':'保險公司'); lab('plan',isMpf?'強積金計劃名稱':'計劃名稱'); lab('start',isMpf?'加入日期':'生效日期');
+  lab('number',isMpf?'成員編號':'保單號碼'); lab('premH',isMpf?'供款':'保費');
+  lab('more',isMpf?'更多資料（成員編號、價值截至等）':'更多資料（保單號碼、受保人、受益人等）');
+  lab('mv',isMpf?'市值（港元）':cat==='inv'?'戶口價值':'市場價值');
+  lab('amt0',{med:'每年保障限額',cash:'每日金額',di:'每月金額'}[cat]||(isSavCat(cat)?'保額（名義金額）':'保額'));
+  const n=document.querySelectorAll('#items .item').length; $('#ridersSum').textContent=n?'附加保障（'+n+' 項）':'附加保障（冇就唔使理）';
+  const tc=$('#taxChk'); if(!tc.dataset.touched){ tc.checked=autoTax({plan:$('#policyForm').elements.plan.value,tier:$('#policyForm').elements.tier.value,mpfType:''}); }
+  syncCatPick();
 }
-$('#policyForm').addEventListener('change',e=>{ if(e.target.id==='catSel'||e.target.dataset.i==='type') dlgShow(); });
+$('#taxChk').addEventListener('change',e=>{ e.target.dataset.touched='1'; });
+$('#policyForm').elements.plan.addEventListener('input',()=>dlgShow());
+$('#items').addEventListener('click',e=>{ if(e.target.closest('.x')) setTimeout(dlgShow,0); });
+$('#policyForm').addEventListener('change',e=>{ if(e.target.id==='catSel'||e.target.dataset.i==='type'||e.target.name==='tier') dlgShow(); });
 $('#catSel').addEventListener('focus',e=>{ e.target.dataset.prev=e.target.value; });
 $('#catSel').addEventListener('change',e=>{
   const prev=e.target.dataset.prev||'other', now=e.target.value;
-  document.querySelectorAll('#items [data-i=type]').forEach((sel,ix)=>{ if(sel.value==='other'||sel.value===prev||(ix===0&&!sel.closest('.item').querySelector('[data-i=amount]').value)) sel.value=now; });
+  /* 附加保障唔跟類別轉；基本計劃喺儲存時跟類別 */
   e.target.dataset.prev=now;
 });
 function editPolicy(id,preset){
   if(readOnly){mkToast('分享副本不能修改');return;}
   const p=id?S.policies.find(x=>x.id===id):{id:null,cur:'HKD',cat:preset||'life',items:[]};
   editing=id||null;
-  $('#dlgTitle').textContent=p.cat==='mpf'?(id?'編輯強積金':'新增強積金'):(id?'編輯／核對保單':'新增保單');
+  $('#dlgTitle').textContent=p.cat==='mpf'?(id?'編輯強積金':'新增強積金'):(id?(p.src==='pdf'&&!p.checked?'核對保單':'編輯保單'):'新增保單');
   const f=$('#policyForm');
   PFIELDS.forEach(k=>{f.elements[k].value=p[k]==null?'':p[k];});
   if(!f.elements.cat.value) f.elements.cat.value='other';
-  $('#items').innerHTML=''; (p.items&&p.items.length?p.items:[{type:p.cat==='mpf'?'other':(p.cat||'life'),name:'基本計劃'}]).forEach(addItemRow);
+  const base=(p.items||[])[0]||{};
+  f.elements.amt0.value=base.amount||'';
+  if(!has(p.term)&&has(base.end)) f.elements.term.value=base.end;
+  if(p.freq==='paid'){ f.elements.status.value='paidup'; f.elements.freq.value=''; }
+  /* 市場價值：未填就用保證現金價值＋紅利顯示（冇改就唔存） */
+  const auto=!has(p.mv)&&p.cat!=='mpf'&&(num(p.cashValue)+num(p.bonus))>0?String(Math.round((num(p.cashValue)+num(p.bonus))*100)/100):'';
+  f.elements.mv.value=has(p.mv)?p.mv:auto; f.elements.mv.dataset.auto=auto;
+  const tc=$('#taxChk'); tc.checked=taxOf(p); if(p.tax) tc.dataset.touched='1'; else delete tc.dataset.touched;
+  $('#pvChk').checked=p.premVar==='yes';
+  $('#catSel').dataset.prev=f.elements.cat.value;
+  $('#items').innerHTML=''; (p.items||[]).slice(1).forEach(addItemRow);
+  $('#ridersWrap').open=(p.items||[]).length>1;
   $('#rawWrap').hidden=!p.raw; renderRaw(p.raw||''); $('#rawWrap').open=!!p.raw&&!p.checked;
   $('#moreWrap').open=false; dlgShow();
   dlgPolicy.showModal();
 }
 $('#policyForm').addEventListener('submit',e=>{
   const f=e.target, p=editing?S.policies.find(x=>x.id===editing):{id:uid(),src:'manual'};
+  const oldCat=p.cat, oldBase=(p.items||[])[0];
+  f.elements.tax.value=$('#taxChk').dataset.touched?($('#taxChk').checked?'yes':'no'):(p.tax||'');
+  f.elements.premVar.value=$('#pvChk').checked?'yes':'';
+  if(f.elements.mv.dataset.auto&&f.elements.mv.value===f.elements.mv.dataset.auto) f.elements.mv.value='';
   PFIELDS.forEach(k=>{p[k]=f.elements[k].value.trim();});
+  if(p.status==='paidup'){ p.freq='paid'; p.status=''; }
   p.number=maskId(p.number);
-  p.items=p.cat==='mpf'?[]:[...document.querySelectorAll('#items .item')].map(d=>{const o={};d.querySelectorAll('[data-i]').forEach(el=>o[el.dataset.i]=el.value.trim());return o;}).filter(o=>has(o.name)||has(o.amount));
-  if(p.cat==='mpf'){ p.cur='HKD'; p.freq=''; p.premium=''; }
-  else if(!has(p.premium)&&p.items.some(i=>has(i.prem))) p.premium=String(p.items.reduce((a,i)=>a+num(i.prem),0));
+  const riders=[...document.querySelectorAll('#items .item')].map(d=>{const o={};d.querySelectorAll('[data-i]').forEach(el=>o[el.dataset.i]=el.value.trim());return o;}).filter(o=>has(o.name)||has(o.amount));
+  if(p.cat==='mpf'){ p.items=[]; p.cur='HKD'; p.freq=''; p.premium=''; }
+  else{
+    /* 基本計劃＝對話框主要欄位；本身種類同類別唔同（例如住院現金）而類別冇改，就保留 */
+    const bType=oldBase&&oldBase.type&&oldBase.type!==oldCat&&p.cat===oldCat?oldBase.type:p.cat;
+    const b={type:bType,name:(oldBase&&oldBase.name)||'基本計劃',amount:f.elements.amt0.value.trim(),end:p.term,prem:(oldBase&&oldBase.prem)||''};
+    p.items=[b].concat(riders);
+    if(!has(p.premium)&&p.items.some(i=>has(i.prem))) p.premium=String(p.items.reduce((a,i)=>a+num(i.prem),0));
+  }
   fixItems(p);
   const learnt=p.src==='pdf'?learnFrom(p):0; if(learnt) setTimeout(()=>mkToast('已記住'+(CO_SHORT(p.company)||'呢間公司')+'嘅 '+learnt+' 個寫法，下次自動讀'),300);
   p.checked=true;
@@ -1675,16 +1792,18 @@ function delPolicy(id){
 const XLSXJS='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
 async function ensureXlsx(){ if(!window.XLSX) await loadScript(XLSXJS); }
 const XL_CLIENT=[['name','稱呼'],['age','年齡'],['income','年收入（港元）'],['expense','每月開支（港元）'],['debt','未償還貸款（港元）'],['kids','子女數目'],['will','平安紙'],['travel','經常外遊'],['mpf','其他退休資產（港元）'],['retireTarget','退休目標金額（港元）'],['liquid','流動資金（港元）'],['invest','投資資產（港元）'],['eduTarget','子女教育目標（港元）']];
-const XL_POL=[['company','保險公司／受託人'],['plan','產品名稱'],['cat','產品類別'],['number','保單號碼／成員編號'],['holder','持有人'],['insured','受保人'],['beneficiary','受益人'],['cur','貨幣'],['start','生效日期'],['term','保障年期'],['premium','保費金額'],['freq','繳費方式'],['payYears','供款年期'],['due','保費到期日'],['payEnd','最後供款日期'],['dob','受保人出生日期'],['cashValue','保證現金價值'],['bonus','非保證紅利'],['mv','市值／戶口價值'],['valueDate','價值截至'],['room','病房級別'],['deduct','自付費'],['multi','危疾多重保障'],['premVar','保費會按年齡調整'],['mpfType','強積金賬戶類別'],['mpfContrib','強積金每月供款'],['note','備註']];
+const XL_POL=[['company','保險公司／受託人'],['plan','產品名稱'],['cat','產品類別'],['number','保單號碼／成員編號'],['holder','持有人'],['insured','受保人'],['beneficiary','受益人'],['cur','貨幣'],['start','生效日期'],['term','保障年期'],['premium','保費金額'],['freq','繳費方式'],['payYears','供款年期'],['due','保費到期日'],['payEnd','最後供款日期'],['dob','受保人出生日期'],['cashValue','保證現金價值'],['bonus','非保證紅利'],['mv','市值／戶口價值'],['valueDate','價值截至'],['room','病房級別'],['deduct','自付費'],['multi','危疾多重保障'],['premVar','保費會按年齡調整'],['mpfType','強積金賬戶類別'],['mpfContrib','強積金每月供款'],['status','狀況'],['tax','可扣稅'],['tier','醫療計劃級別'],['note','備註']];
 const XL_ITEM=[['type','種類'],['name','項目名稱'],['amount','保額'],['end','終止日'],['prem','保費']];
 const XL_MAP={
   cat:Object.fromEntries(TYPES.map(t=>[t.k,t.l])), type:Object.fromEntries(TYPES.map(t=>[t.k,t.l])),
   cur:{HKD:'港元',USD:'美元'}, freq:{m:'每月',q:'每季',h:'每半年',y:'每年',s:'整付',paid:'已繳清'},
-  multi:{yes:'有',no:'沒有'}, premVar:{yes:'是'}, will:{yes:'已訂立',no:'未訂立'}, travel:{yes:'是',no:'否'}
+  multi:{yes:'有',no:'沒有'}, premVar:{yes:'是'}, status:{lapsed:'失效'}, tax:{yes:'是',no:'否'}, will:{yes:'已訂立',no:'未訂立'}, travel:{yes:'是',no:'否'}
 };
 const toLabel=(k,v)=>XL_MAP[k]&&XL_MAP[k][v]!=null?XL_MAP[k][v]:(v==null?'':v);
 function toCode(k,v){ v=String(v==null?'':v).trim(); const m=XL_MAP[k]; if(!m||!v) return v; const hit=Object.keys(m).find(c=>m[c]===v||c.toLowerCase()===v.toLowerCase()); if(hit) return hit;
   if(k==='cur') return /美|USD|US\$/i.test(v)?'USD':'HKD'; if(k==='freq') return /月/.test(v)?'m':/季/.test(v)?'q':/半年/.test(v)?'h':/整付|躉/.test(v)?'s':/清/.test(v)?'paid':/年/.test(v)?'y':'';
+  if(k==='status') return /失效|退保/.test(v)?'lapsed':'';
+  if(k==='tax') return /^(是|有|Y)/i.test(v)?'yes':/^(否|沒|N)/i.test(v)?'no':'';
   if(k==='cat'||k==='type'){ const t=TYPES.find(t=>v.includes(t.l)); return t?t.k:'other'; } return v; }
 function stampName(){ const d=new Date(); return d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'); }
 function buildBook(st,template){
@@ -1697,7 +1816,7 @@ function buildBook(st,template){
   const it=[['保單序號'].concat(XL_ITEM.map(x=>x[1]))]; pols.forEach((po,ix)=>(po.items||[]).forEach(i=>it.push([ix+1].concat(XL_ITEM.map(([k])=>{ const v=toLabel(k,i[k]); return (k==='amount'||k==='prem')&&has(v)?num(v):v; })))));
   const ws3=XLSX.utils.aoa_to_sheet(it); ws3['!cols']=[{wch:10},{wch:12},{wch:30},{wch:14},{wch:14},{wch:12}]; XLSX.utils.book_append_sheet(wb,ws3,'保障項目');
   const help=[['點樣填'],['「保單」每份保單一行；「序號」用 1、2、3…'],['「保障項目」逐項填基本計劃同附加保障，「保單序號」對返「保單」嗰頁嘅序號；每份保單第一項係基本計劃'],['強積金：「產品類別」填「強積金」，再填「強積金賬戶類別」「市值／戶口價值」「強積金每月供款」；唔使填保障項目'],['金額只填數字（唔使 HK$ 同逗號）；冇資料留空'],[''],['可選擇嘅字'],
-    ['產品類別／種類',TYPES.map(t=>t.l).join('、')],['貨幣','港元、美元'],['繳費方式','每月、每季、每半年、每年、整付、已繳清'],['病房級別','普通房、半私家房、私家房'],['危疾多重保障','有、沒有'],['保費會按年齡調整','是'],['強積金賬戶類別','僱員供款賬戶、個人賬戶、可扣稅自願性供款（TVC）、特別自願性供款（SVC）、自僱人士賬戶'],['平安紙','已訂立、未訂立'],['經常外遊','是、否'],
+    ['產品類別／種類',TYPES.map(t=>t.l).join('、')],['貨幣','港元、美元'],['繳費方式','每月、每季、每半年、每年、整付、已繳清'],['狀況','有效（留空）、失效'],['可扣稅','是、否（留空就按計劃名自動判斷）'],['醫療計劃級別','自願醫保標準計劃、自願醫保靈活計劃、非自願醫保、高端醫療'],['病房級別','普通房、半私家房、私家房'],['危疾多重保障','有、沒有'],['保費會按年齡調整','是'],['強積金賬戶類別','僱員供款賬戶、個人賬戶、可扣稅自願性供款（TVC）、特別自願性供款（SVC）、自僱人士賬戶'],['平安紙','已訂立、未訂立'],['經常外遊','是、否'],
     [''],['保額單位','醫療填每年保障限額；住院現金填每日金額；傷殘入息填每月金額']];
   const ws4=XLSX.utils.aoa_to_sheet(help); ws4['!cols']=[{wch:18},{wch:90}]; XLSX.utils.book_append_sheet(wb,ws4,'說明');
   return wb;
@@ -2058,7 +2177,7 @@ async function handlePdfs(files){
   }
   if(ageNote) fillForms();
   changed();
-  st.innerHTML=(ageNote?esc(ageNote)+'<br>':'')+(learnedN?'已用之前學到嘅寫法讀咗 '+learnedN+' 格。<br>':'')+(ok?'已讀取 '+ok+' 份，請逐份撳「編輯／核對」檢查。':'')+(scan.length?'<br><span style="color:var(--mk-warn)">以下檔案讀唔到文字（可能係掃描版），已加入空白保單，請手動輸入：'+scan.map(esc).join('、')+'</span>':'');
+  st.innerHTML=(ageNote?esc(ageNote)+'<br>':'')+(learnedN?'已用之前學到嘅寫法讀咗 '+learnedN+' 格。<br>':'')+(ok?'已讀取 '+ok+' 份，請逐份撳「核對」檢查。':'')+(scan.length?'<br><span style="color:var(--mk-warn)">以下檔案讀唔到文字（可能係掃描版），已加入空白保單，請手動輸入：'+scan.map(esc).join('、')+'</span>':'');
   $('#pdfInput').value='';
 }
 $('#pdfInput').addEventListener('change',e=>handlePdfs(e.target.files));
